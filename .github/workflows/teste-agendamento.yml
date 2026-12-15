@@ -1,0 +1,19 @@
+name: teste-agendamento
+
+on:
+  schedule:
+    - cron: "13,43 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  teste:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Confirmar execução automática
+        run: |
+          echo "O agendamento está funcionando!"
+          echo "Data e hora: $(date -u)"
+          echo "Evento: ${{ github.event_name }}"
