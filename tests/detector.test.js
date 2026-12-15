@@ -8,6 +8,9 @@ const regras = {
   temperatura_quente: 500,
   curtidas_quente: 30,
   queda_historica: 0.75,
+  queda_anormal_global: 0.20,
+  detectar_anomalias_entre_lojas: true,
+  comparaveis_minimo: 3,
   amostras_minimas: 3,
   janela_dias: 60,
   preco_minimo: 20,
@@ -88,4 +91,36 @@ test('criarAlerta não duplica e alertasPendentes prioriza vigia', () => {
   const p = alertasPendentes(db, 10);
   assert.equal(p.length, 2);
   assert.equal(p[0].motivo, 'vigia:rtx 4070');
+});
+
+test('detecta preço anormal em anúncio novo sem desconto declarado, comparando outras lojas', () => {
+  const db = abrirBanco(':memory:');
+  const tituloA = 'Smart TV Samsung 55 Crystal UHD 4K UN55DU8000';
+  const tituloB = 'Samsung TV Crystal UHD 55 4K UN55DU8000 com brinde';
+  salvarOfertas(db, [
+    oferta({ fonte: 'promobit', fonte_id: 'r1', titulo: tituloA, preco: 2000, loja: 'Loja A' }),
+    oferta({ fonte: 'gatry', fonte_id: 'r2', titulo: tituloB, preco: 1900, loja: 'Loja B' }),
+    oferta({ fonte: 'pelando', fonte_id: 'r3', titulo: tituloA, preco: 2100, loja: 'Loja C' }),
+  ]);
+  const itens = salvarOfertas(db, [
+    oferta({ fonte: 'kabum', fonte_id: 'nova', titulo: 'Samsung TV 55 Crystal UHD 4K UN55DU8000', preco: 350, loja: 'Loja D', desconto_pct: null, preco_antigo: null }),
+  ]);
+  const al = rodar(db, itens);
+  assert.equal(al.length, 1);
+  assert.equal(al[0].motivo, 'anomalia_preco');
+  assert.match(al[0].detalhe, /82% abaixo da mediana/);
+  assert.equal(al[0].prioridade, 4);
+});
+
+test('não compara variantes de armazenamento nem alerta com menos de três lojas', () => {
+  const db = abrirBanco(':memory:');
+  salvarOfertas(db, [
+    oferta({ fonte: 'promobit', fonte_id: 'r1', titulo: 'SSD Kingston NV2 2TB M.2 NVMe', preco: 900, loja: 'Loja A' }),
+    oferta({ fonte: 'gatry', fonte_id: 'r2', titulo: 'SSD Kingston NV2 2TB M.2 NVMe', preco: 850, loja: 'Loja B' }),
+    oferta({ fonte: 'pelando', fonte_id: 'r3', titulo: 'SSD Kingston NV2 2TB M.2 NVMe', preco: 880, loja: 'Loja C' }),
+  ]);
+  const itens = salvarOfertas(db, [
+    oferta({ fonte: 'kabum', fonte_id: 'nova', titulo: 'SSD Kingston NV2 1TB M.2 NVMe', preco: 150, loja: 'Loja D' }),
+  ]);
+  assert.equal(rodar(db, itens).some((a) => a.motivo === 'anomalia_preco'), false);
 });
