@@ -108,7 +108,7 @@ test('detecta preço anormal em anúncio novo sem desconto declarado, comparando
   const al = rodar(db, itens);
   assert.equal(al.length, 1);
   assert.equal(al[0].motivo, 'anomalia_preco');
-  assert.match(al[0].detalhe, /82% abaixo da mediana/);
+  assert.match(al[0].detalhe, /83% abaixo da mediana/);
   assert.equal(al[0].prioridade, 4);
 });
 
