@@ -2,7 +2,7 @@ name: teste-agendamento
 
 on:
   schedule:
-    - cron: "13,43 * * * *"
+    - cron: "17,47 * * * *"
   workflow_dispatch:
 
 permissions:
