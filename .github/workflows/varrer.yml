@@ -2,7 +2,7 @@ name: varrer
 
 on:
   schedule:
-    - cron: "*/10 * * * *" # a cada 30 min (GitHub pode atrasar alguns minutos)
+    - cron: "*/30 * * * *" # a cada 30 min (GitHub pode atrasar alguns minutos)
   workflow_dispatch:
     inputs:
       buscar:
