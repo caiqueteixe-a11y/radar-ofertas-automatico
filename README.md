@@ -36,12 +36,13 @@ Pelando, Promobit e Gatry já agregam ofertas de Amazon, Mercado Livre, Magalu, 
 | Motivo | Regra (valores em `config.yml`) |
 |---|---|
 | 🎯 **vigia** | O título casa com uma vigia e atinge o teto configurado ou fica bem abaixo da mediana das ofertas correspondentes. |
-| 📉 **historico** | A mesma oferta caiu pelo menos 50% em relação à mediana de pelo menos 2 preços anteriores observados nos últimos 180 dias. |
-| 🚨 **anomalia_preco** | Anúncio novo ou preço alterado pelo menos 70% abaixo da mediana de pelo menos 3 lojas que anunciam o mesmo modelo. |
+| 📉 **historico** | A mesma oferta caiu pelo menos 50% em relação à mediana de pelo menos 2 preços anteriores observados nos últimos 180 dias. Um novo aviso é permitido quando a queda avança para a próxima faixa (60%, 70%, 80% ou 90%). |
+| 📉 **historico_produto** | Um anúncio novo caiu pelo menos 50% em relação ao histórico de pelo menos 3 lojas que anunciaram o mesmo modelo, com pelo menos 2 preços anteriores por loja. |
+| 🚨 **anomalia_preco** | Anúncio novo ou preço alterado pelo menos 70% abaixo do preço atual de pelo menos 3 lojas que anunciam o mesmo modelo. |
 | 💸 **desconto** | Desconto declarado pela fonte ≥ 80% (critério separado, menos confiável que o histórico). |
 | 🔥 **quente** | Pelando ≥ 500° ou Promobit ≥ 30 curtidas. Mede popularidade, não queda de preço. |
 
-A prioridade sobe conforme a queda histórica: 50–59% = normal; 60–69% = média; 70–79% = alta; 80–89% = muito alta; 90% ou mais = máxima. Alertas de popularidade ficam abaixo dos alertas de queda. O radar ignora todos os produtos abaixo de R$ 100, inclusive vigias.
+A prioridade sobe conforme a queda: 50–59% = normal; 60–69% = média; 70–79% = alta; 80–89% = muito alta; 90% ou mais = máxima. Um mesmo anúncio pode gerar um novo aviso quando passa para uma faixa superior, mas o radar não repete o alerta da mesma faixa a cada varredura. Alertas de popularidade ("quente") ficam abaixo dos alertas de queda. O radar ignora todos os produtos abaixo de R$ 100, inclusive vigias.
 
 ## Colocar para rodar (grátis, no GitHub Actions)
 
