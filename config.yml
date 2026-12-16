@@ -7,6 +7,8 @@ fontes:
   promobit: { ativo: true, paginas: 2 }   # ~50 ofertas por página
   gatry:    { ativo: true, paginas: 2 }   # ~10 ofertas por página
   kabum:    { ativo: true, paginas: 1 }   # produtos populares em campanha (100 por página)
+  # Será ativado após configurar os Secrets de OAuth do Mercado Livre.
+  mercadolivre: { ativo: false, termos: [notebook, smartphone, smart tv, geladeira, air fryer], resultados_por_termo: 50 }
 
 # Além da varredura geral, procura cada vigia diretamente nas fontes (busca ativa).
 busca_ativa: true
