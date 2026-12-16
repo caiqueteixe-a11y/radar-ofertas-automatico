@@ -30,6 +30,26 @@ function precosPorLoja(item, comparaveis) {
   return [...porLoja.values()].map((valores) => mediana(valores)).filter(Number.isFinite);
 }
 
+function historicosPorLoja(item, comparaveis, precosHistoricosDe, minimoAmostras) {
+  const lojaAtual = normalizar(item.loja || '');
+  const porLoja = new Map();
+
+  for (const ref of comparaveis) {
+    const loja = normalizar(ref.loja || '');
+    if (lojaAtual && loja && loja === lojaAtual) continue;
+
+    const precos = precosHistoricosDe(ref.id) || [];
+    if (precos.length < minimoAmostras) continue;
+
+    const chave = loja ? 'loja:' + loja : 'fonte:' + (ref.fonte || 'desconhecida');
+    if (!porLoja.has(chave)) porLoja.set(chave, []);
+    porLoja.get(chave).push(mediana(precos));
+  }
+
+  // Cada loja conta uma vez, mesmo que o produto tenha aparecido em mais de uma fonte.
+  return [...porLoja.values()].map((valores) => mediana(valores)).filter(Number.isFinite);
+}
+
 /**
  * @param {object} p
  * @param {Array} p.itens saída de salvarOfertas
@@ -38,7 +58,7 @@ function precosPorLoja(item, comparaveis) {
  * @param {Array} p.janela ofertas com preço na janela histórica
  * @param {(id:number)=>number[]} p.precosAnterioresDe
  */
-export function detectar({ itens, vigias, regras, janela, precosAnterioresDe }) {
+export function detectar({ itens, vigias, regras, janela, precosAnterioresDe, precosHistoricosDe }) {
   const alertas = [];
   const preparadas = vigias.map((v) => ({ v, chave: chaveVigia(v), hist: janela.filter((o) => combina(v, o.titulo_norm)) }));
   const indiceProdutos = regras.detectar_anomalias_entre_lojas === false ? null : criarIndiceProdutos(janela);
@@ -85,6 +105,26 @@ export function detectar({ itens, vigias, regras, janela, precosAnterioresDe }) 
             oferta_id: it.id,
             motivo: 'anomalia_preco',
             detalhe: queda + '% abaixo da mediana de ' + referencias.length + ' lojas comparáveis (' + fmt(referencia) + ')',
+            prioridade: prioridadePorQueda(queda),
+            preco: it.preco,
+          });
+        }
+      }
+    }
+
+    // Histórico do mesmo produto em outras lojas: também detecta uma queda
+    // quando o anúncio atual tem ID novo e não possui histórico próprio.
+    if (mudou && indiceProdutos && precosHistoricosDe) {
+      const comparaveis = buscarComparaveisProduto(it, indiceProdutos);
+      const referenciasHistoricas = historicosPorLoja(it, comparaveis, precosHistoricosDe, minimoHistorico);
+      if (referenciasHistoricas.length >= minimoComparaveis) {
+        const referencia = mediana(referenciasHistoricas);
+        if (referencia > 0 && it.preco <= referencia * quedaHistorica) {
+          const queda = pct(1 - it.preco / referencia);
+          alertas.push({
+            oferta_id: it.id,
+            motivo: 'historico_produto',
+            detalhe: 'queda de ' + queda + '% versus a mediana histórica do produto nos últimos ' + diasHistorico + ' dias (' + fmt(referencia) + '; ' + referenciasHistoricas.length + ' lojas)',
             prioridade: prioridadePorQueda(queda),
             preco: it.preco,
           });
