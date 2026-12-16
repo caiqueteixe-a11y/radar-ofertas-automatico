@@ -1,6 +1,6 @@
 {
-"gerado_em": "2026-12-16T04:00:36.694Z",
-"estatisticas": {"ofertas":62962,"precos":59996,"alertas":7872,"pendentes":0,"vigias":0,"ultima_atualizacao":"2026-12-16T04:00:35.812Z"},
+"gerado_em": "2026-12-16T04:10:26.811Z",
+"estatisticas": {"ofertas":62962,"precos":59996,"alertas":7872,"pendentes":0,"vigias":0,"ultima_atualizacao":"2026-12-16T04:10:26.385Z"},
 "vigias": [{"id":null,"chave":"rtx 4070 -notebook -pc gamer","preco_max":3000},{"id":null,"chave":"ssd 2tb nvme","preco_max":600},{"id":null,"chave":"air fryer -forno","preco_max":null}],
 "alertas": [
   {"id":7872,"motivo":"desconto","detalhe":"72% de desconto (de R$ 249,90)","prioridade":2,"criado_em":"2026-12-16T04:00:36.418Z","enviado_em":"2026-12-16T04:00:36.688Z","fonte":"promobit","titulo":"Suplemento em pó Dark Lab Carboidratos Dark Mass 3kg sabor Baunilha","preco":68.9,"preco_antigo":249.9,"desconto_pct":72,"loja":"Mercado Livre","url":"https://www.promobit.com.br/oferta/suplemento-em-po-dark-lab-carboidratos-dark-mass-3kg-sabor-baunilha-3330960/","imagem":"https://www.promobit.com.br/260294351417973931011433646243.png"},
