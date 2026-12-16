@@ -46,6 +46,10 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           NTFY_TOPICO: ${{ secrets.NTFY_TOPICO }}
+          MERCADOLIVRE_APP_ID: ${{ secrets.MERCADOLIVRE_APP_ID }}
+          MERCADOLIVRE_CLIENT_SECRET: ${{ secrets.MERCADOLIVRE_CLIENT_SECRET }}
+          MERCADOLIVRE_REFRESH_TOKEN: ${{ secrets.MERCADOLIVRE_REFRESH_TOKEN }}
+          MERCADOLIVRE_TOKEN_KEY: ${{ secrets.MERCADOLIVRE_TOKEN_KEY }}
         run: node src/cli.js varrer
 
       - name: Busca sob demanda
