@@ -2,7 +2,7 @@ name: varrer
 
 on:
   schedule:
-    - cron: "*/10 * * * *" # fallback do GitHub; o cron-job.org aciona a cada 10 min
+    - cron: "*/5 * * * *" # varredura de 5 em 5 minutos; intervalo mínimo do GitHub Actions
   workflow_dispatch:
     inputs:
       buscar:
