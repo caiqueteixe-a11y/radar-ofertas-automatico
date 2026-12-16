@@ -183,7 +183,7 @@ test('um mesmo anúncio pode gerar nova notificação quando a queda passa para 
   assert.ok(alerta50);
   assert.equal(criarAlerta(db, alerta50), true);
 
-  const segunda = salvarOfertas(db, [oferta({ fonte: 'kabum', fonte_id: 'mudando', titulo: 'Notebook Modelo AB123', preco: 200 })]);
+  const segunda = salvarOfertas(db, [oferta({ fonte: 'kabum', fonte_id: 'mudando', titulo: 'Notebook Modelo AB123', preco: 150 })]);
   const alerta80 = rodar(db, segunda).find((a) => a.motivo === 'historico_80');
   assert.ok(alerta80);
   assert.equal(alerta80.prioridade, 5);
