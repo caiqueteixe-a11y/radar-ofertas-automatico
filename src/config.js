@@ -18,6 +18,7 @@ const PADRAO = {
     promobit: { ativo: true, paginas: 2 },
     gatry: { ativo: true, paginas: 2 },
     kabum: { ativo: true, paginas: 1 },
+    mercadolivre: { ativo: false, termos: ['notebook', 'smartphone', 'smart tv', 'geladeira', 'air fryer'], resultados_por_termo: 50 },
   },
   busca_ativa: true,
   regras: {
