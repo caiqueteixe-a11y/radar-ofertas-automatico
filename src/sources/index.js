@@ -3,9 +3,10 @@ import * as pelando from './pelando.js';
 import * as promobit from './promobit.js';
 import * as gatry from './gatry.js';
 import * as kabum from './kabum.js';
+import * as mercadolivre from './mercadolivre.js';
 import { log } from '../util.js';
 
-export const FONTES = { pelando, promobit, gatry, kabum };
+export const FONTES = { pelando, promobit, gatry, kabum, mercadolivre };
 
 function ativas(config) {
   return Object.entries(FONTES).filter(([n]) => config.fontes?.[n]?.ativo !== false);
@@ -19,7 +20,7 @@ export async function varrerTodas(config) {
   await Promise.all(
     ativas(config).map(async ([n, f]) => {
       try {
-        const lista = await f.varrer({ paginas: config.fontes?.[n]?.paginas ?? 1 });
+        const lista = await f.varrer({ ...(config.fontes?.[n] || {}) });
         porFonte[n] = lista.length;
         ofertas.push(...lista);
       } catch (e) {
