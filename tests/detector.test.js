@@ -4,16 +4,17 @@ import { abrirBanco, salvarOfertas, ofertasJanela, precosAnteriores, criarAlerta
 import { detectar } from '../src/detector.js';
 
 const regras = {
-  desconto_minimo_pct: 60,
+  desconto_minimo_pct: 80,
   temperatura_quente: 500,
   curtidas_quente: 30,
-  queda_historica: 0.75,
-  queda_anormal_global: 0.20,
+  queda_historica: 0.50,
+  queda_anormal_global: 0.30,
   detectar_anomalias_entre_lojas: true,
   comparaveis_minimo: 3,
   amostras_minimas: 3,
-  janela_dias: 60,
-  preco_minimo: 20,
+  historico_amostras_minimas: 2,
+  janela_dias: 180,
+  preco_minimo: 100,
   alertas_globais: true,
 };
 
@@ -29,7 +30,13 @@ const oferta = (over) => ({
 });
 
 function rodar(db, itens, vigias = []) {
-  return detectar({ itens, vigias, regras, janela: ofertasJanela(db, 60), precosAnterioresDe: (id) => precosAnteriores(db, id) });
+  return detectar({
+    itens,
+    vigias,
+    regras,
+    janela: ofertasJanela(db, regras.janela_dias),
+    precosAnterioresDe: (id) => precosAnteriores(db, id, regras.janela_dias),
+  });
 }
 
 test('vigia com teto de preço', () => {
@@ -44,53 +51,80 @@ test('vigia com teto de preço', () => {
 test('vigia sem teto: abaixo da mediana histórica', () => {
   const db = abrirBanco(':memory:');
   salvarOfertas(db, [oferta({ fonte_id: 'h1', preco: 3000 }), oferta({ fonte_id: 'h2', preco: 3100 }), oferta({ fonte_id: 'h3', preco: 3200 })]);
-  const itens = salvarOfertas(db, [oferta({ fonte_id: 'nova', preco: 2000 })]);
+  const itens = salvarOfertas(db, [oferta({ fonte_id: 'nova', preco: 1400 })]);
   const al = rodar(db, itens, [{ termos: ['rtx 4070'] }]);
   assert.equal(al.length, 1);
   assert.match(al[0].detalhe, /abaixo da mediana/);
 });
 
-test('desconto declarado alto', () => {
+test('desconto declarado alto continua sendo um critério separado', () => {
   const db = abrirBanco(':memory:');
-  const itens = salvarOfertas(db, [oferta({ fonte_id: 'd', titulo: 'Fone Bluetooth', preco: 100, preco_antigo: 400, desconto_pct: 75 })]);
+  const itens = salvarOfertas(db, [oferta({ fonte_id: 'd', titulo: 'Fone Bluetooth', preco: 100, preco_antigo: 400, desconto_pct: 85 })]);
   const al = rodar(db, itens);
   assert.deepEqual(al.map((a) => a.motivo), ['desconto']);
 });
 
-test('quente no Pelando', () => {
+test('quente no Pelando tem prioridade baixa e não representa queda de preço', () => {
   const db = abrirBanco(':memory:');
   const itens = salvarOfertas(db, [oferta({ fonte: 'pelando', fonte_id: 'q', titulo: 'Monitor 27', preco: 800, temperatura: 800 })]);
-  assert.deepEqual(rodar(db, itens).map((a) => a.motivo), ['quente']);
+  const al = rodar(db, itens);
+  assert.deepEqual(al.map((a) => a.motivo), ['quente']);
+  assert.equal(al[0].prioridade, 1);
 });
 
-test('historico: a mesma oferta caiu de preço', () => {
+test('historico: compara com a mediana de preços anteriores da mesma oferta', () => {
   const db = abrirBanco(':memory:');
   salvarOfertas(db, [oferta({ fonte: 'kabum', fonte_id: 'k', titulo: 'SSD 2TB', preco: 1000 })]);
-  const itens = salvarOfertas(db, [oferta({ fonte: 'kabum', fonte_id: 'k', titulo: 'SSD 2TB', preco: 600 })]);
+  salvarOfertas(db, [oferta({ fonte: 'kabum', fonte_id: 'k', titulo: 'SSD 2TB', preco: 1100 })]);
+  salvarOfertas(db, [oferta({ fonte: 'kabum', fonte_id: 'k', titulo: 'SSD 2TB', preco: 900 })]);
+  const itens = salvarOfertas(db, [oferta({ fonte: 'kabum', fonte_id: 'k', titulo: 'SSD 2TB', preco: 450 })]);
   assert.equal(itens[0].precoMudou, true);
-  assert.equal(itens[0].precoAnterior, 1000);
+  assert.equal(itens[0].precoAnterior, 900);
   const al = rodar(db, itens);
   assert.deepEqual(al.map((a) => a.motivo), ['historico']);
+  assert.match(al[0].detalhe, /55%/);
+  assert.equal(al[0].prioridade, 2);
 });
 
-test('sem alerta para bugiganga nem para item sem preço', () => {
+test('prioridade cresce conforme a queda histórica: 50, 60, 70, 80 e 90%', () => {
+  const casos = [
+    { preco: 500, queda: 50, prioridade: 2 },
+    { preco: 400, queda: 60, prioridade: 3 },
+    { preco: 300, queda: 70, prioridade: 4 },
+    { preco: 200, queda: 80, prioridade: 5 },
+    { preco: 100, queda: 90, prioridade: 6 },
+  ];
+  for (const caso of casos) {
+    const db = abrirBanco(':memory:');
+    salvarOfertas(db, [oferta({ fonte: 'kabum', fonte_id: 'hist', titulo: 'Notebook Modelo XY', preco: 1000 })]);
+    salvarOfertas(db, [oferta({ fonte: 'kabum', fonte_id: 'hist', titulo: 'Notebook Modelo XY', preco: 1100 })]);
+    salvarOfertas(db, [oferta({ fonte: 'kabum', fonte_id: 'hist', titulo: 'Notebook Modelo XY', preco: 900 })]);
+    const itens = salvarOfertas(db, [oferta({ fonte: 'kabum', fonte_id: 'hist', titulo: 'Notebook Modelo XY', preco: caso.preco })]);
+    const al = rodar(db, itens);
+    const historico = al.find((a) => a.motivo === 'historico');
+    assert.ok(historico, 'deveria detectar queda de ' + caso.queda + '%');
+    assert.equal(historico.prioridade, caso.prioridade);
+  }
+});
+
+test('sem alerta para produtos abaixo de R$ 100 nem para item sem preço', () => {
   const db = abrirBanco(':memory:');
   const itens = salvarOfertas(db, [
-    oferta({ fonte_id: 'x', titulo: 'Cabo', preco: 5, preco_antigo: 50, desconto_pct: 90 }),
-    oferta({ fonte_id: 'y', titulo: 'Cupom', preco: null, temperatura: 999 }),
+    oferta({ fonte: 'pelando', fonte_id: 'x', titulo: 'Cabo', preco: 20, preco_antigo: 200, desconto_pct: 90, temperatura: 999 }),
+    oferta({ fonte: 'promobit', fonte_id: 'y', titulo: 'Cupom', preco: null, temperatura: 999 }),
   ]);
   assert.equal(rodar(db, itens).length, 0);
 });
 
-test('criarAlerta não duplica e alertasPendentes prioriza vigia', () => {
+test('criarAlerta não duplica e alertasPendentes ordena pela prioridade', () => {
   const db = abrirBanco(':memory:');
   const [it] = salvarOfertas(db, [oferta({ fonte_id: 'p' })]);
   assert.equal(criarAlerta(db, { oferta_id: it.id, motivo: 'quente', prioridade: 1 }), true);
   assert.equal(criarAlerta(db, { oferta_id: it.id, motivo: 'quente', prioridade: 1 }), false);
-  assert.equal(criarAlerta(db, { oferta_id: it.id, motivo: 'vigia:rtx 4070', prioridade: 3 }), true);
+  assert.equal(criarAlerta(db, { oferta_id: it.id, motivo: 'anomalia_preco', prioridade: 6 }), true);
   const p = alertasPendentes(db, 10);
   assert.equal(p.length, 2);
-  assert.equal(p[0].motivo, 'vigia:rtx 4070');
+  assert.equal(p[0].motivo, 'anomalia_preco');
 });
 
 test('detecta preço anormal em anúncio novo sem desconto declarado, comparando outras lojas', () => {
@@ -109,7 +143,7 @@ test('detecta preço anormal em anúncio novo sem desconto declarado, comparando
   assert.equal(al.length, 1);
   assert.equal(al[0].motivo, 'anomalia_preco');
   assert.match(al[0].detalhe, /83% abaixo da mediana/);
-  assert.equal(al[0].prioridade, 4);
+  assert.equal(al[0].prioridade, 5);
 });
 
 test('não compara variantes de armazenamento nem alerta com menos de três lojas', () => {
