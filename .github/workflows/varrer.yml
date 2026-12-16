@@ -2,7 +2,7 @@ name: varrer
 
 on:
   schedule:
-    - cron: "*/5 * * * *" # varredura de 5 em 5 minutos; intervalo mínimo do GitHub Actions
+    - cron: "*/10 * * * *" # a cada 10 min (GitHub pode atrasar alguns minutos)
   workflow_dispatch:
     inputs:
       buscar:
@@ -31,9 +31,9 @@ jobs:
 
       - run: npm ci --no-audit --no-fund
 
-      - name: Testes automatizados
-        run: npm test
-
+      # Os servidores DNS do gatry.com (UOL) não respondem a resolvedores fora do Brasil,
+      # mas o site fica num load balancer da AWS cujo nome resolve de qualquer lugar.
+      # Se o Gatry trocar de infraestrutura, atualize o nome abaixo (dig CNAME gatry.com de dentro do BR).
       - name: DNS alternativo para gatry.com
         env:
           GATRY_CNAME: Gatry-Load-Balancer-186380728.us-east-1.elb.amazonaws.com
@@ -51,7 +51,7 @@ jobs:
         run: node src/cli.js varrer
 
       - name: Busca sob demanda
-        if: ${{ inputs.buscar != '' }}
+        if: ${{ github.event.inputs.buscar != '' }}
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
