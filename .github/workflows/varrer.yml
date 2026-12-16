@@ -57,6 +57,10 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          MERCADOLIVRE_APP_ID: ${{ secrets.MERCADOLIVRE_APP_ID }}
+          MERCADOLIVRE_CLIENT_SECRET: ${{ secrets.MERCADOLIVRE_CLIENT_SECRET }}
+          MERCADOLIVRE_REFRESH_TOKEN: ${{ secrets.MERCADOLIVRE_REFRESH_TOKEN }}
+          MERCADOLIVRE_TOKEN_KEY: ${{ secrets.MERCADOLIVRE_TOKEN_KEY }}
           BUSCA: ${{ github.event.inputs.buscar }}
         run: node src/cli.js buscar "$BUSCA" --notificar
 
