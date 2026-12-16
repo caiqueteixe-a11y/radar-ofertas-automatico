@@ -1,4 +1,4 @@
-// Registro das fontes. Cada fonte exporta: nome, varrer({paginas}), buscar(termo).
+// Registro das fontes. Cada fonte exporta: nome, varrer(opcoes), buscar(termo).
 import * as pelando from './pelando.js';
 import * as promobit from './promobit.js';
 import * as gatry from './gatry.js';
