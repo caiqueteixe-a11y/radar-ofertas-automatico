@@ -21,20 +21,16 @@ const PADRAO = {
   },
   busca_ativa: true,
   regras: {
-    desconto_minimo_pct: 80,
+    desconto_minimo_pct: 60,
     temperatura_quente: 500,
     curtidas_quente: 30,
-    queda_historica: 0.50,
-    queda_anormal_global: 0.30,
-    detectar_anomalias_entre_lojas: true,
-    comparaveis_minimo: 3,
+    queda_historica: 0.75,
     amostras_minimas: 3,
-    historico_amostras_minimas: 2,
-    janela_dias: 180,
-    preco_minimo: 100,
+    janela_dias: 60,
+    preco_minimo: 20,
     alertas_globais: true,
   },
-  retencao_dias: 180,
+  retencao_dias: 90,
   notificacoes: {
     telegram: { ativo: true },
     ntfy: { ativo: false, topico: '' },
@@ -64,9 +60,11 @@ export function carregarConfig() {
     chat_id: process.env.TELEGRAM_CHAT_ID || '',
   };
   if (process.env.NTFY_TOPICO) cfg.notificacoes.ntfy = { ativo: true, topico: process.env.NTFY_TOPICO };
-  cfg.dados = process.env.RADAR_DADOS || path.join(RAIZ, 'data');
-  cfg.banco = process.env.RADAR_DB || path.join(cfg.dados, 'ofertas.db');
+  cfg.dados = process.env.RADAR_DADOS || path.join(RAIZ, 'data'); // JSONL versionados no git
+  cfg.banco = process.env.RADAR_DB || path.join(cfg.dados, 'ofertas.db'); // cache SQLite (ignorado pelo git)
   cfg.docs = path.join(RAIZ, 'docs');
+  // Só o runner (efêmero) precisa exportar JSONL/dados.json a cada execução. Local e Docker
+  // guardam estado no próprio SQLite; exportar ali sobrescreveria o histórico mais novo do bot.
   cfg.exportar = process.env.GITHUB_ACTIONS === 'true' || process.env.RADAR_EXPORTAR === '1';
   return cfg;
 }
