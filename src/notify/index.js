@@ -9,6 +9,7 @@ export function rotuloMotivo(motivo) {
     {
       anomalia_preco: { icone: '🚨', rotulo: 'Possível erro de preço' },
       historico: { icone: '📉', rotulo: 'Queda de preço' },
+      historico_produto: { icone: '📉', rotulo: 'Queda histórica do produto' },
       desconto: { icone: '💸', rotulo: 'Desconto alto' },
       quente: { icone: '🔥', rotulo: 'Em alta' },
     }[motivo] || { icone: '🔔', rotulo: motivo }
