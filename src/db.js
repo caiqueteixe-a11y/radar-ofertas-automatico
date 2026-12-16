@@ -125,8 +125,11 @@ export function ofertasJanela(db, dias) {
 }
 
 /** Preços anteriores de uma oferta (exclui o registro mais recente). */
-export function precosAnteriores(db, ofertaId) {
-  const rows = db.prepare('SELECT preco FROM precos WHERE oferta_id = ? ORDER BY visto_em ASC, id ASC').all(ofertaId);
+export function precosAnteriores(db, ofertaId, dias = 180) {
+  const rows = db
+    .prepare('SELECT preco FROM precos WHERE oferta_id = ? AND visto_em >= ? ORDER BY visto_em ASC, id ASC')
+    .all(ofertaId, limite(dias));
+  // A última observação é o preço atual que disparou a detecção.
   return rows.slice(0, -1).map((r) => r.preco);
 }
 
