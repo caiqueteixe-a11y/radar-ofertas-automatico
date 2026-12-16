@@ -4,13 +4,22 @@ import { criarIndiceProdutos, buscarComparaveisProduto } from './product-match.j
 
 const pct = (x) => Math.round(x * 100);
 
-// Quanto maior a queda em relação ao preço normal, maior a prioridade no Telegram.
+// Cada faixa pode gerar um novo aviso se o preço continuar caindo.
+function faixaQueda(percentual) {
+  if (percentual >= 90) return 90;
+  if (percentual >= 80) return 80;
+  if (percentual >= 70) return 70;
+  if (percentual >= 60) return 60;
+  return 50; // queda histórica entre 50% e 59%
+}
+
 function prioridadePorQueda(percentual) {
-  if (percentual >= 90) return 6;
-  if (percentual >= 80) return 5;
-  if (percentual >= 70) return 4;
-  if (percentual >= 60) return 3;
-  return 2; // queda histórica entre 50% e 59%
+  const faixa = faixaQueda(percentual);
+  return faixa === 90 ? 6 : faixa === 80 ? 5 : faixa === 70 ? 4 : faixa === 60 ? 3 : 2;
+}
+
+function motivoPorQueda(base, percentual) {
+  return base + '_' + faixaQueda(percentual);
 }
 
 function precosPorLoja(item, comparaveis) {
@@ -103,7 +112,7 @@ export function detectar({ itens, vigias, regras, janela, precosAnterioresDe, pr
           const queda = pct(1 - it.preco / referencia);
           alertas.push({
             oferta_id: it.id,
-            motivo: 'anomalia_preco',
+            motivo: motivoPorQueda('anomalia_preco', queda),
             detalhe: queda + '% abaixo da mediana de ' + referencias.length + ' lojas comparáveis (' + fmt(referencia) + ')',
             prioridade: prioridadePorQueda(queda),
             preco: it.preco,
@@ -123,7 +132,7 @@ export function detectar({ itens, vigias, regras, janela, precosAnterioresDe, pr
           const queda = pct(1 - it.preco / referencia);
           alertas.push({
             oferta_id: it.id,
-            motivo: 'historico_produto',
+            motivo: motivoPorQueda('historico_produto', queda),
             detalhe: 'queda de ' + queda + '% versus a mediana histórica do produto nos últimos ' + diasHistorico + ' dias (' + fmt(referencia) + '; ' + referenciasHistoricas.length + ' lojas)',
             prioridade: prioridadePorQueda(queda),
             preco: it.preco,
@@ -142,7 +151,7 @@ export function detectar({ itens, vigias, regras, janela, precosAnterioresDe, pr
           const queda = pct(1 - it.preco / referencia);
           alertas.push({
             oferta_id: it.id,
-            motivo: 'historico',
+            motivo: motivoPorQueda('historico', queda),
             detalhe: 'queda de ' + queda + '% versus a mediana dos últimos ' + diasHistorico + ' dias (' + fmt(referencia) + '; ' + anteriores.length + ' preços anteriores)',
             prioridade: prioridadePorQueda(queda),
             preco: it.preco,
@@ -164,5 +173,23 @@ export function detectar({ itens, vigias, regras, janela, precosAnterioresDe, pr
       alertas.push({ oferta_id: it.id, motivo: 'quente', detalhe, prioridade: 1, preco: it.preco });
     }
   }
-  return alertas;
+  // Um único alerta por anúncio em cada varredura. Mantém a justificativa mais forte.
+  // O sufixo de faixa (50/60/70/80/90) permite novo aviso quando a queda se intensifica.
+  const pesoMotivo = (motivo) => {
+    if (motivo.startsWith('anomalia_preco_')) return 5;
+    if (motivo.startsWith('historico_produto_')) return 4;
+    if (motivo.startsWith('historico_')) return 3;
+    if (motivo.startsWith('vigia:')) return 2;
+    if (motivo === 'desconto') return 1;
+    return 0;
+  };
+  const melhores = new Map();
+  for (const alerta of alertas) {
+    const atual = melhores.get(alerta.oferta_id);
+    if (!atual || alerta.prioridade > atual.prioridade
+      || (alerta.prioridade === atual.prioridade && pesoMotivo(alerta.motivo) > pesoMotivo(atual.motivo))) {
+      melhores.set(alerta.oferta_id, alerta);
+    }
+  }
+  return [...melhores.values()];
 }
