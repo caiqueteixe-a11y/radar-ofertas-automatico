@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { abrirBanco, salvarOfertas, ofertasJanela, precosAnteriores, criarAlerta, alertasPendentes } from '../src/db.js';
+import { abrirBanco, salvarOfertas, ofertasJanela, precosAnteriores, precosNoPeriodo, criarAlerta, alertasPendentes } from '../src/db.js';
 import { detectar } from '../src/detector.js';
 
 const regras = {
@@ -36,6 +36,7 @@ function rodar(db, itens, vigias = []) {
     regras,
     janela: ofertasJanela(db, regras.janela_dias),
     precosAnterioresDe: (id) => precosAnteriores(db, id, regras.janela_dias),
+    precosHistoricosDe: (id) => precosNoPeriodo(db, id, regras.janela_dias),
   });
 }
 
@@ -144,6 +145,31 @@ test('detecta preço anormal em anúncio novo sem desconto declarado, comparando
   assert.equal(al[0].motivo, 'anomalia_preco');
   assert.match(al[0].detalhe, /83% abaixo da mediana/);
   assert.equal(al[0].prioridade, 5);
+});
+
+
+test('detecta queda de 50% ou 60% pelo histórico do mesmo produto em outras lojas', () => {
+  for (const caso of [{ preco: 500, prioridade: 2 }, { preco: 400, prioridade: 3 }]) {
+    const db = abrirBanco(':memory:');
+    const titulo = 'Smart TV Samsung 55 Crystal UHD 4K UN55DU8000';
+    const refs = [
+      { fonte: 'promobit', fonte_id: 'a', loja: 'Loja A' },
+      { fonte: 'gatry', fonte_id: 'b', loja: 'Loja B' },
+      { fonte: 'pelando', fonte_id: 'c', loja: 'Loja C' },
+    ];
+    for (const ref of refs) {
+      salvarOfertas(db, [oferta({ ...ref, titulo, preco: 1000 })]);
+      salvarOfertas(db, [oferta({ ...ref, titulo, preco: 1100 })]);
+      salvarOfertas(db, [oferta({ ...ref, titulo, preco: 900 })]);
+    }
+    const itens = salvarOfertas(db, [
+      oferta({ fonte: 'kabum', fonte_id: 'nova', titulo, preco: caso.preco, loja: 'Loja D', desconto_pct: null, preco_antigo: null }),
+    ]);
+    const al = rodar(db, itens);
+    const historicoProduto = al.find((a) => a.motivo === 'historico_produto');
+    assert.ok(historicoProduto, 'deveria detectar comparação histórica entre lojas');
+    assert.equal(historicoProduto.prioridade, caso.prioridade);
+  }
 });
 
 test('não compara variantes de armazenamento nem alerta com menos de três lojas', () => {
