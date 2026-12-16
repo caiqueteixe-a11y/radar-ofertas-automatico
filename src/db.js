@@ -124,13 +124,18 @@ export function ofertasJanela(db, dias) {
     .all(limite(dias));
 }
 
+/** Preços observados para uma oferta dentro da janela histórica. */
+export function precosNoPeriodo(db, ofertaId, dias = 180) {
+  return db
+    .prepare('SELECT preco FROM precos WHERE oferta_id = ? AND visto_em >= ? ORDER BY visto_em ASC, id ASC')
+    .all(ofertaId, limite(dias))
+    .map((r) => r.preco);
+}
+
 /** Preços anteriores de uma oferta (exclui o registro mais recente). */
 export function precosAnteriores(db, ofertaId, dias = 180) {
-  const rows = db
-    .prepare('SELECT preco FROM precos WHERE oferta_id = ? AND visto_em >= ? ORDER BY visto_em ASC, id ASC')
-    .all(ofertaId, limite(dias));
   // A última observação é o preço atual que disparou a detecção.
-  return rows.slice(0, -1).map((r) => r.preco);
+  return precosNoPeriodo(db, ofertaId, dias).slice(0, -1);
 }
 
 export function historicoPrecos(db, ofertaId) {
