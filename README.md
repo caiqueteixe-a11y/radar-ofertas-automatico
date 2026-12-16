@@ -5,8 +5,9 @@ Varre os principais sites de ofertas do Brasil, guarda o histórico de preços e
 ## Como funciona
 
 ```
-GitHub Actions (cron a cada 30 min)
-  └─ node src/cli.js varrer
+cron-job.org (a cada 10 min)
+  └─ GitHub Actions (workflow_dispatch)
+       └─ node src/cli.js varrer
        1. lê comandos novos do bot do Telegram (/buscar, /vigiar...)
        2. varre as fontes: Pelando, Promobit, Gatry, KaBuM!
        3. procura cada vigia diretamente nas fontes (busca ativa)
@@ -28,6 +29,7 @@ Rodando local ou em Docker o estado fica só no SQLite (`data/ofertas.db`, ignor
 | [Promobit](https://www.promobit.com.br) | API JSON do próprio site (`api.promobit.com.br/offers`) | `api.promobit.com.br/search?q=` |
 | [Gatry](https://gatry.com) | HTML de `/promocoes` | `/promocoes?q=` |
 | [KaBuM!](https://www.kabum.com.br) | API de catálogo do próprio site | `catalog/v2/products?query=` |
+| [Mercado Livre](https://www.mercadolivre.com.br) | API oficial de busca de anúncios (OAuth) | `sites/MLB/search?q=` |
 
 Pelando, Promobit e Gatry já agregam ofertas de Amazon, Mercado Livre, Magalu, Casas Bahia, AliExpress etc., então a cobertura de lojas é ampla sem precisar raspar cada loja. A KaBuM! entra como loja direta porque o id de produto é estável, o que dá histórico de preço exato por produto.
 
@@ -51,7 +53,7 @@ Cada oferta gera no máximo um alerta por motivo. Alertas globais ignoram itens 
    - `TELEGRAM_CHAT_ID`
    - `NTFY_TOPICO` (opcional, se preferir o app [ntfy](https://ntfy.sh))
 4. **Settings → Actions → General**: permita que workflows rodem e, em *Workflow permissions*, marque **Read and write permissions** (o workflow faz commit do banco).
-5. Aba **Actions → varrer → Run workflow** para a primeira execução. Depois disso roda sozinho a cada 30 minutos.
+5. Aba **Actions → varrer → Run workflow** para a primeira execução. Depois disso, o cron-job.org dispara o workflow a cada 10 minutos.
 6. (Opcional) **Settings → Pages → Source: Deploy from a branch → `main` / `/docs`** para ter a página de alertas e busca.
 7. Deu algo errado com alguma fonte? Aba **Actions → diagnostico → Run workflow** mostra o que cada site responde a partir do runner.
 
@@ -83,7 +85,7 @@ Ou pelo Telegram, sem mexer em arquivo:
 /status
 ```
 
-Qualquer texto sem barra vira `/buscar`. Como o bot é lido a cada varredura, a resposta pode levar até 30 minutos no GitHub Actions. Para resposta imediata use a CLI ou o modo contínuo (abaixo).
+Qualquer texto sem barra vira `/buscar`. Como o bot é lido a cada varredura, a resposta pode levar até 10 minutos. Para resposta imediata use a CLI ou o modo contínuo (abaixo).
 
 Também dá para disparar uma busca pela aba Actions: **varrer → Run workflow → campo "buscar"**; o resultado chega no Telegram.
 
@@ -151,7 +153,8 @@ A ideia aqui foi combinar o que esses fazem de bom (agregadores brasileiros, Tel
 
 - **Pelando bloqueia o GitHub Actions**: o site inteiro (inclusive a API e o sitemap) fica atrás do desafio do Cloudflare para IPs de datacenter fora do Brasil, então no Actions a fonte falha com `HTTP 403 (cloudflare challenge)` e as outras seguem normalmente. Rodando local ou numa VPS brasileira o Pelando funciona. Para silenciar o aviso no Actions, ponha `pelando: { ativo: false }` em `config.yml`.
 - **Gatry e DNS**: os servidores DNS do gatry.com (UOL) não respondem a resolvedores fora do Brasil. O workflow contorna isso resolvendo o load balancer da AWS e escrevendo em `/etc/hosts` (passo "DNS alternativo"). Se o Gatry mudar de infraestrutura, ajuste `GATRY_CNAME` no workflow.
-- Mercado Livre e Amazon não são lidos diretamente (a API do ML exige token e a Amazon bloqueia robôs), mas as ofertas deles aparecem via Pelando/Promobit/Gatry.
+- **Mercado Livre:** a fonte direta usa a API oficial e permanece desativada até configurar os Secrets OAuth indicados em `config.yml`. O access token expira em 6 horas; o radar renova o token automaticamente e guarda o refresh token em arquivo criptografado dentro de `data/`. A chave de criptografia fica somente nos Secrets do GitHub. A disponibilidade da API a partir dos IPs do GitHub Actions será confirmada na primeira varredura habilitada. As ofertas do Mercado Livre também continuam aparecendo nos agregadores.
+- **Amazon:** não é lida diretamente; as ofertas aparecem via Pelando/Promobit/Gatry.
 - Hardmob está atrás de desafio do Cloudflare; não foi incluído.
 - Os sites podem mudar o HTML/API a qualquer momento. Cada fonte falha de forma isolada e o resto da varredura continua; os erros aparecem no log do workflow.
 - Use com moderação: a varredura padrão faz ~10 requisições por execução, o que é bem leve para os sites.
