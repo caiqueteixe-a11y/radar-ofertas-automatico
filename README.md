@@ -5,7 +5,7 @@ Varre os principais sites de ofertas do Brasil, guarda o histórico de preços e
 ## Como funciona
 
 ```
-GitHub Actions (cron a cada 30 min)
+GitHub Actions (cron a cada 5 min)
   └─ node src/cli.js varrer
        1. lê comandos novos do bot do Telegram (/buscar, /vigiar...)
        2. varre as fontes: Pelando, Promobit, Gatry, KaBuM!
@@ -35,12 +35,13 @@ Pelando, Promobit e Gatry já agregam ofertas de Amazon, Mercado Livre, Magalu, 
 
 | Motivo | Regra (valores em `config.yml`) |
 |---|---|
-| 🎯 **vigia** | O título casa com uma vigia e: com `preco_max`, preço ≤ `preco_max`; sem `preco_max`, preço ≤ 75% da mediana das ofertas já vistas para essa vigia (mínimo 3) **ou** novo mínimo histórico. |
-| 📉 **historico** | A mesma oferta/produto já foi vista mais cara e caiu para ≤ 75% da mediana anterior (típico da KaBuM!). |
-| 💸 **desconto** | Desconto declarado pela fonte ≥ 60%. |
-| 🔥 **quente** | Pelando ≥ 500° ou Promobit ≥ 30 curtidas (a comunidade validou). |
+| 🎯 **vigia** | O título casa com uma vigia e atinge o teto configurado ou fica bem abaixo da mediana das ofertas correspondentes. |
+| 📉 **historico** | A mesma oferta caiu pelo menos 50% em relação à mediana de pelo menos 2 preços anteriores observados nos últimos 180 dias. |
+| 🚨 **anomalia_preco** | Anúncio novo ou preço alterado pelo menos 70% abaixo da mediana de pelo menos 3 lojas que anunciam o mesmo modelo. |
+| 💸 **desconto** | Desconto declarado pela fonte ≥ 80% (critério separado, menos confiável que o histórico). |
+| 🔥 **quente** | Pelando ≥ 500° ou Promobit ≥ 30 curtidas. Mede popularidade, não queda de preço. |
 
-Cada oferta gera no máximo um alerta por motivo. Alertas globais ignoram itens abaixo de R$ 20 e podem ser desligados (`alertas_globais: false`) para receber só as vigias.
+A prioridade sobe conforme a queda histórica: 50–59% = normal; 60–69% = média; 70–79% = alta; 80–89% = muito alta; 90% ou mais = máxima. Alertas de popularidade ficam abaixo dos alertas de queda. O radar ignora todos os produtos abaixo de R$ 100, inclusive vigias.
 
 ## Colocar para rodar (grátis, no GitHub Actions)
 
@@ -51,7 +52,7 @@ Cada oferta gera no máximo um alerta por motivo. Alertas globais ignoram itens 
    - `TELEGRAM_CHAT_ID`
    - `NTFY_TOPICO` (opcional, se preferir o app [ntfy](https://ntfy.sh))
 4. **Settings → Actions → General**: permita que workflows rodem e, em *Workflow permissions*, marque **Read and write permissions** (o workflow faz commit do banco).
-5. Aba **Actions → varrer → Run workflow** para a primeira execução. Depois disso roda sozinho a cada 30 minutos.
+5. Aba **Actions → varrer → Run workflow** para a primeira execução. Depois disso o workflow está configurado para rodar a cada 5 minutos (o GitHub pode atrasar execuções agendadas).
 6. (Opcional) **Settings → Pages → Source: Deploy from a branch → `main` / `/docs`** para ter a página de alertas e busca.
 7. Deu algo errado com alguma fonte? Aba **Actions → diagnostico → Run workflow** mostra o que cada site responde a partir do runner.
 
@@ -83,7 +84,7 @@ Ou pelo Telegram, sem mexer em arquivo:
 /status
 ```
 
-Qualquer texto sem barra vira `/buscar`. Como o bot é lido a cada varredura, a resposta pode levar até 30 minutos no GitHub Actions. Para resposta imediata use a CLI ou o modo contínuo (abaixo).
+Qualquer texto sem barra vira `/buscar`. Como o bot é lido a cada varredura, a resposta depende do próximo ciclo de varredura. Para resposta imediata use a CLI ou o modo contínuo (abaixo).
 
 Também dá para disparar uma busca pela aba Actions: **varrer → Run workflow → campo "buscar"**; o resultado chega no Telegram.
 
