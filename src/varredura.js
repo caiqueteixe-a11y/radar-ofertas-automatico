@@ -6,6 +6,7 @@ import {
   salvarOfertas,
   ofertasJanela,
   precosAnteriores,
+  precosNoPeriodo,
   criarAlerta,
   alertasPendentes,
   marcarEnviados,
@@ -57,6 +58,7 @@ export async function executarVarredura({ config, db, tg, notificar = true }) {
     regras: config.regras,
     janela,
     precosAnterioresDe: (id) => precosAnteriores(db, id, diasHistorico),
+    precosHistoricosDe: (id) => precosNoPeriodo(db, id, diasHistorico),
   });
   for (const a of alertas) if (criarAlerta(db, a)) resumo.alertasNovos++;
 
