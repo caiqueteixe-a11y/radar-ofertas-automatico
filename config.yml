@@ -15,9 +15,9 @@ busca_ativa: true
 busca_ativa_max: 15        # máximo de vigias pesquisadas por execução
 
 regras:
-  desconto_minimo_pct: 60  # "desconto": desconto declarado pela fonte >= 60%
-  temperatura_quente: 500  # "quente": Pelando com >= 500° (comunidade validou)
-  curtidas_quente: 30      # "quente": Promobit com >= 30 curtidas
+  desconto_minimo_pct: 70  # "desconto": desconto declarado pela fonte >= 60%
+  temperatura_quente: 50  # "quente": Pelando com >= 500° (comunidade validou)
+  curtidas_quente: 3      # "quente": Promobit com >= 30 curtidas
   queda_historica: 0.75    # "historico"/"vigia": preço <= 75% da mediana anterior
   amostras_minimas: 3      # vigia só compara com histórico a partir de 3 ofertas vistas
   janela_dias: 60          # histórico considerado nas comparações
