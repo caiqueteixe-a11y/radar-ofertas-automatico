@@ -82,7 +82,7 @@ test('historico: compara com a mediana de preços anteriores da mesma oferta', (
   assert.equal(itens[0].precoMudou, true);
   assert.equal(itens[0].precoAnterior, 900);
   const al = rodar(db, itens);
-  assert.deepEqual(al.map((a) => a.motivo), ['historico']);
+  assert.deepEqual(al.map((a) => a.motivo), ['historico_50']);
   assert.match(al[0].detalhe, /55%/);
   assert.equal(al[0].prioridade, 2);
 });
@@ -102,7 +102,7 @@ test('prioridade cresce conforme a queda histórica: 50, 60, 70, 80 e 90%', () =
     salvarOfertas(db, [oferta({ fonte: 'kabum', fonte_id: 'hist', titulo: 'Notebook Modelo XY', preco: 900 })]);
     const itens = salvarOfertas(db, [oferta({ fonte: 'kabum', fonte_id: 'hist', titulo: 'Notebook Modelo XY', preco: caso.preco })]);
     const al = rodar(db, itens);
-    const historico = al.find((a) => a.motivo === 'historico');
+    const historico = al.find((a) => a.motivo.startsWith('historico_'));
     assert.ok(historico, 'deveria detectar queda de ' + caso.queda + '%');
     assert.equal(historico.prioridade, caso.prioridade);
   }
@@ -166,10 +166,28 @@ test('detecta queda de 50% ou 60% pelo histórico do mesmo produto em outras loj
       oferta({ fonte: 'kabum', fonte_id: 'nova', titulo, preco: caso.preco, loja: 'Loja D', desconto_pct: null, preco_antigo: null }),
     ]);
     const al = rodar(db, itens);
-    const historicoProduto = al.find((a) => a.motivo === 'historico_produto');
+    const historicoProduto = al.find((a) => a.motivo.startsWith('historico_produto_'));
     assert.ok(historicoProduto, 'deveria detectar comparação histórica entre lojas');
     assert.equal(historicoProduto.prioridade, caso.prioridade);
   }
+});
+
+test('um mesmo anúncio pode gerar nova notificação quando a queda passa para uma faixa superior', () => {
+  const db = abrirBanco(':memory:');
+  salvarOfertas(db, [oferta({ fonte: 'kabum', fonte_id: 'mudando', titulo: 'Notebook Modelo AB123', preco: 1000 })]);
+  salvarOfertas(db, [oferta({ fonte: 'kabum', fonte_id: 'mudando', titulo: 'Notebook Modelo AB123', preco: 1100 })]);
+  salvarOfertas(db, [oferta({ fonte: 'kabum', fonte_id: 'mudando', titulo: 'Notebook Modelo AB123', preco: 900 })]);
+
+  const primeira = salvarOfertas(db, [oferta({ fonte: 'kabum', fonte_id: 'mudando', titulo: 'Notebook Modelo AB123', preco: 450 })]);
+  const alerta50 = rodar(db, primeira).find((a) => a.motivo === 'historico_50');
+  assert.ok(alerta50);
+  assert.equal(criarAlerta(db, alerta50), true);
+
+  const segunda = salvarOfertas(db, [oferta({ fonte: 'kabum', fonte_id: 'mudando', titulo: 'Notebook Modelo AB123', preco: 200 })]);
+  const alerta80 = rodar(db, segunda).find((a) => a.motivo === 'historico_80');
+  assert.ok(alerta80);
+  assert.equal(alerta80.prioridade, 5);
+  assert.equal(criarAlerta(db, alerta80), true);
 });
 
 test('não compara variantes de armazenamento nem alerta com menos de três lojas', () => {
