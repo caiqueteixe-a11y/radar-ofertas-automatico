@@ -4,6 +4,15 @@ import { criarIndiceProdutos, buscarComparaveisProduto } from './product-match.j
 
 const pct = (x) => Math.round(x * 100);
 
+// Quanto maior a queda em relação ao preço normal, maior a prioridade no Telegram.
+function prioridadePorQueda(percentual) {
+  if (percentual >= 90) return 6;
+  if (percentual >= 80) return 5;
+  if (percentual >= 70) return 4;
+  if (percentual >= 60) return 3;
+  return 2; // queda histórica entre 50% e 59%
+}
+
 function precosPorLoja(item, comparaveis) {
   const lojaAtual = normalizar(item.loja || '');
   const porLoja = new Map();
@@ -34,10 +43,14 @@ export function detectar({ itens, vigias, regras, janela, precosAnterioresDe }) 
   const preparadas = vigias.map((v) => ({ v, chave: chaveVigia(v), hist: janela.filter((o) => combina(v, o.titulo_norm)) }));
   const indiceProdutos = regras.detectar_anomalias_entre_lojas === false ? null : criarIndiceProdutos(janela);
   const minimoComparaveis = Math.max(2, Number(regras.comparaveis_minimo ?? regras.amostras_minimas ?? 3));
-  const quedaAnormal = Number(regras.queda_anormal_global ?? regras.queda_historica ?? 0.20);
+  const quedaAnormal = Number(regras.queda_anormal_global ?? 0.30);
+  const quedaHistorica = Number(regras.queda_historica ?? 0.50);
+  const minimoPreco = Number(regras.preco_minimo ?? 0);
+  const minimoHistorico = Math.max(1, Number(regras.historico_amostras_minimas ?? 2));
+  const diasHistorico = Number(regras.janela_dias ?? 180);
 
   for (const it of itens) {
-    if (it.preco == null || it.ativa === false) continue;
+    if (it.preco == null || it.ativa === false || Number(it.preco) < minimoPreco) continue;
     const mudou = it.nova || it.precoMudou;
 
     if (mudou) {
@@ -50,17 +63,17 @@ export function detectar({ itens, vigias, regras, janela, precosAnterioresDe }) 
         } else if (outros.length >= regras.amostras_minimas) {
           const med = mediana(outros);
           const min = Math.min(...outros);
-          if (it.preco <= med * regras.queda_historica) detalhe = pct(1 - it.preco / med) + '% abaixo da mediana (' + fmt(med) + ') de ' + outros.length + ' ofertas';
+          if (it.preco <= med * quedaHistorica) detalhe = pct(1 - it.preco / med) + '% abaixo da mediana (' + fmt(med) + ') de ' + outros.length + ' ofertas';
           else if (it.preco < min) detalhe = 'novo mínimo (anterior ' + fmt(min) + ')';
         }
         if (detalhe) alertas.push({ oferta_id: it.id, motivo: 'vigia:' + chave, detalhe, prioridade: 3, preco: it.preco });
       }
     }
 
-    if (regras.alertas_globais === false || it.preco < regras.preco_minimo) continue;
+    if (regras.alertas_globais === false) continue;
 
-    // Compara também anúncios novos com o mesmo produto publicado por outras lojas.
-    // Não depende de desconto declarado nem de o mesmo anúncio já ter sido visto antes.
+    // Anúncios novos também podem ser sinalizados quando ficam 70% ou mais
+    // abaixo dos preços do mesmo modelo publicados por pelo menos 3 lojas.
     if (mudou && indiceProdutos) {
       const comparaveis = buscarComparaveisProduto(it, indiceProdutos);
       const referencias = precosPorLoja(it, comparaveis);
@@ -71,28 +84,40 @@ export function detectar({ itens, vigias, regras, janela, precosAnterioresDe }) 
           alertas.push({
             oferta_id: it.id,
             motivo: 'anomalia_preco',
-            detalhe: 'possível preço anormal: ' + queda + '% abaixo da mediana de ' + referencias.length + ' lojas comparáveis (' + fmt(referencia) + ')',
-            prioridade: 4,
+            detalhe: queda + '% abaixo da mediana de ' + referencias.length + ' lojas comparáveis (' + fmt(referencia) + ')',
+            prioridade: prioridadePorQueda(queda),
             preco: it.preco,
           });
         }
       }
     }
 
+    // Histórico da mesma oferta: compara a queda com a mediana dos preços
+    // observados nos últimos meses, nunca com o preço antigo declarado pela loja.
     if (it.precoMudou) {
       const anteriores = precosAnterioresDe(it.id);
-      if (anteriores.length) {
-        const ref = mediana(anteriores);
-        if (it.preco <= ref * regras.queda_historica) {
-          alertas.push({ oferta_id: it.id, motivo: 'historico', detalhe: 'caiu ' + pct(1 - it.preco / ref) + '% (antes ' + fmt(ref) + ')', prioridade: 2, preco: it.preco });
+      if (anteriores.length >= minimoHistorico) {
+        const referencia = mediana(anteriores);
+        if (referencia > 0 && it.preco <= referencia * quedaHistorica) {
+          const queda = pct(1 - it.preco / referencia);
+          alertas.push({
+            oferta_id: it.id,
+            motivo: 'historico',
+            detalhe: 'queda de ' + queda + '% versus a mediana dos últimos ' + diasHistorico + ' dias (' + fmt(referencia) + '; ' + anteriores.length + ' preços anteriores)',
+            prioridade: prioridadePorQueda(queda),
+            preco: it.preco,
+          });
         }
       }
     }
 
+    // Desconto anunciado pela fonte continua como critério separado e de menor confiança.
     if (mudou && it.desconto_pct >= regras.desconto_minimo_pct && it.preco_antigo > it.preco) {
-      alertas.push({ oferta_id: it.id, motivo: 'desconto', detalhe: Math.round(it.desconto_pct) + '% de desconto (de ' + fmt(it.preco_antigo) + ')', prioridade: 2, preco: it.preco });
+      alertas.push({ oferta_id: it.id, motivo: 'desconto', detalhe: Math.round(it.desconto_pct) + '% de desconto declarado (de ' + fmt(it.preco_antigo) + ')', prioridade: 2, preco: it.preco });
     }
 
+    // "Quente" mede popularidade, não tamanho da queda de preço.
+    // Fica abaixo dos alertas de queda para não esconder as melhores oportunidades.
     const limiar = it.fonte === 'pelando' ? regras.temperatura_quente : it.fonte === 'promobit' ? regras.curtidas_quente : Infinity;
     if ((it.temperatura ?? 0) >= limiar) {
       const detalhe = it.fonte === 'pelando' ? Math.round(it.temperatura) + '° no Pelando' : Math.round(it.temperatura) + ' curtidas no Promobit';
