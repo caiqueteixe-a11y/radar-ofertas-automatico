@@ -51,7 +51,7 @@ jobs:
         run: node src/cli.js varrer
 
       - name: Busca sob demanda
-        if: \${{ github.event.inputs.buscar != '' }}
+        if: \${{ inputs.buscar }}
         env:
           TELEGRAM_BOT_TOKEN: \${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: \${{ secrets.TELEGRAM_CHAT_ID }}
