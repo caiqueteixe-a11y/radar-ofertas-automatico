@@ -5,6 +5,18 @@ import { enviarNtfy } from './ntfy.js';
 
 export function rotuloMotivo(motivo) {
   if (motivo.startsWith('vigia:')) return { icone: '🎯', rotulo: 'Vigia "' + motivo.slice(6) + '"' };
+
+  const porFaixa = motivo.match(/^(anomalia_preco|historico_produto|historico)_(50|60|70|80|90)$/);
+  if (porFaixa) {
+    const nomes = {
+      anomalia_preco: { icone: '🚨', rotulo: 'Preço muito abaixo das outras lojas' },
+      historico_produto: { icone: '📉', rotulo: 'Queda histórica do produto' },
+      historico: { icone: '📉', rotulo: 'Queda histórica do anúncio' },
+    };
+    const base = nomes[porFaixa[1]];
+    return { icone: base.icone, rotulo: base.rotulo + ' — faixa de ' + porFaixa[2] + '% ou mais' };
+  }
+
   return (
     {
       anomalia_preco: { icone: '🚨', rotulo: 'Possível erro de preço' },
