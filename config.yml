@@ -13,16 +13,17 @@ regras:
   desconto_minimo_pct: 80       # desconto informado pela fonte >= 80%
   temperatura_quente: 500
   curtidas_quente: 30
-  queda_historica: 0.20         # mesmo anúncio: queda de pelo menos 80% contra o histórico
-  queda_anormal_global: 0.20    # anúncio novo: pelo menos 80% abaixo de ofertas do mesmo produto
+  queda_historica: 0.50         # mesmo anúncio: queda de pelo menos 50% contra a mediana histórica
+  queda_anormal_global: 0.30    # anúncio novo: pelo menos 70% abaixo de ofertas do mesmo produto
   detectar_anomalias_entre_lojas: true
   comparaveis_minimo: 3         # exige referências de pelo menos 3 lojas distintas
   amostras_minimas: 3
-  janela_dias: 60
-  preco_minimo: 5               # ignora apenas alertas globais abaixo de R$ 5
+  historico_amostras_minimas: 2 # exige pelo menos 2 preços anteriores para calcular a mediana
+  janela_dias: 180             # compara os últimos 6 meses
+  preco_minimo: 100            # ignora qualquer oferta abaixo de R$ 100
   alertas_globais: true
 
-retencao_dias: 90
+retencao_dias: 180
 
 notificacoes:
   telegram: { ativo: true }
