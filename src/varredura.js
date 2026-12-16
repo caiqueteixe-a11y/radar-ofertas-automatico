@@ -50,7 +50,14 @@ export async function executarVarredura({ config, db, tg, notificar = true }) {
   resumo.mudancas = itens.filter((i) => i.precoMudou).length;
 
   const janela = ofertasJanela(db, config.regras.janela_dias);
-  const alertas = detectar({ itens, vigias, regras: config.regras, janela, precosAnterioresDe: (id) => precosAnteriores(db, id) });
+  const diasHistorico = config.regras.janela_dias ?? 180;
+  const alertas = detectar({
+    itens,
+    vigias,
+    regras: config.regras,
+    janela,
+    precosAnterioresDe: (id) => precosAnteriores(db, id, diasHistorico),
+  });
   for (const a of alertas) if (criarAlerta(db, a)) resumo.alertasNovos++;
 
   descartarPendentesAntigos(db, 48);
