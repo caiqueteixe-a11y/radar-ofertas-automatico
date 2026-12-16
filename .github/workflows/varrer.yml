@@ -45,17 +45,17 @@ jobs:
 
       - name: Varrer fontes, detectar e notificar
         env:
-          TELEGRAM_BOT_TOKEN: \${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: \${{ secrets.TELEGRAM_CHAT_ID }}
-          NTFY_TOPICO: \${{ secrets.NTFY_TOPICO }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          NTFY_TOPICO: ${{ secrets.NTFY_TOPICO }}
         run: node src/cli.js varrer
 
       - name: Busca sob demanda
-        if: \${{ inputs.buscar }}
+        if: ${{ inputs.buscar != '' }}
         env:
-          TELEGRAM_BOT_TOKEN: \${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: \${{ secrets.TELEGRAM_CHAT_ID }}
-          BUSCA: \${{ github.event.inputs.buscar }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          BUSCA: ${{ github.event.inputs.buscar }}
         run: node src/cli.js buscar "$BUSCA" --notificar
 
       - name: Guardar histórico no repositório
@@ -68,5 +68,5 @@ jobs:
             exit 0
           fi
           git commit -m "dados: varredura $(date -u +'%Y-%m-%d %H:%M UTC')"
-          git pull --rebase --autostash origin "\${{ github.ref_name }}" || true
+          git pull --rebase --autostash origin "${{ github.ref_name }}" || true
           git push
