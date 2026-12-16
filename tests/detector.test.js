@@ -142,7 +142,7 @@ test('detecta preço anormal em anúncio novo sem desconto declarado, comparando
   ]);
   const al = rodar(db, itens);
   assert.equal(al.length, 1);
-  assert.equal(al[0].motivo, 'anomalia_preco');
+  assert.equal(al[0].motivo, 'anomalia_preco_80');
   assert.match(al[0].detalhe, /83% abaixo da mediana/);
   assert.equal(al[0].prioridade, 5);
 });
@@ -200,5 +200,5 @@ test('não compara variantes de armazenamento nem alerta com menos de três loja
   const itens = salvarOfertas(db, [
     oferta({ fonte: 'kabum', fonte_id: 'nova', titulo: 'SSD Kingston NV2 1TB M.2 NVMe', preco: 150, loja: 'Loja D' }),
   ]);
-  assert.equal(rodar(db, itens).some((a) => a.motivo === 'anomalia_preco'), false);
+  assert.equal(rodar(db, itens).some((a) => a.motivo.startsWith('anomalia_preco_')), false);
 });
