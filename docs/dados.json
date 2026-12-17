@@ -1,6 +1,6 @@
 {
-"gerado_em": "2026-12-17T18:55:22.060Z",
-"estatisticas": {"ofertas":64835,"precos":61777,"alertas":8058,"pendentes":0,"vigias":0,"ultima_atualizacao":"2026-12-17T18:55:21.347Z"},
+"gerado_em": "2026-12-17T19:01:05.009Z",
+"estatisticas": {"ofertas":64835,"precos":61777,"alertas":8058,"pendentes":0,"vigias":0,"ultima_atualizacao":"2026-12-17T19:01:04.682Z"},
 "vigias": [{"id":null,"chave":"rtx 4070 -notebook -pc gamer","preco_max":3000},{"id":null,"chave":"ssd 2tb nvme","preco_max":600},{"id":null,"chave":"air fryer -forno","preco_max":null}],
 "alertas": [
   {"id":8058,"motivo":"desconto","detalhe":"71% de desconto (de R$ 299,99)","prioridade":2,"criado_em":"2026-12-17T18:55:21.739Z","enviado_em":"2026-12-17T18:55:22.054Z","fonte":"promobit","titulo":"Tenis Fila Masculino Sprint","preco":87,"preco_antigo":299.99,"desconto_pct":71,"loja":"Mercado Livre","url":"https://www.promobit.com.br/oferta/tenis-fila-masculino-sprint-3336382/","imagem":"https://www.promobit.com.br/628973119517975332988316971921.png"},
