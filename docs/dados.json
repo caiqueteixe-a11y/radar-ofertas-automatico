@@ -1,6 +1,6 @@
 {
-"gerado_em": "2026-12-17T07:40:24.354Z",
-"estatisticas": {"ofertas":64219,"precos":61173,"alertas":8033,"pendentes":0,"vigias":0,"ultima_atualizacao":"2026-12-17T07:40:23.813Z"},
+"gerado_em": "2026-12-17T07:45:27.590Z",
+"estatisticas": {"ofertas":64219,"precos":61173,"alertas":8033,"pendentes":0,"vigias":0,"ultima_atualizacao":"2026-12-17T07:45:27.054Z"},
 "vigias": [{"id":null,"chave":"rtx 4070 -notebook -pc gamer","preco_max":3000},{"id":null,"chave":"ssd 2tb nvme","preco_max":600},{"id":null,"chave":"air fryer -forno","preco_max":null}],
 "alertas": [
   {"id":8033,"motivo":"desconto","detalhe":"77% de desconto (de R$ 299,90)","prioridade":2,"criado_em":"2026-12-17T02:40:36.966Z","enviado_em":"2026-12-17T02:40:37.274Z","fonte":"promobit","titulo":"Mala Escolar Com Rodas Mickey Xeryus 13280 Azul Personagens","preco":69,"preco_antigo":299.9,"desconto_pct":77,"loja":"Mercado Livre","url":"https://www.promobit.com.br/oferta/mala-escolar-com-rodas-mickey-xeryus-13280-azul-personagens-3334100/","imagem":"https://www.promobit.com.br/478255603517974718034186711416.png"},
