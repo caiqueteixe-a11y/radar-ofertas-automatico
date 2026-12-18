@@ -37,7 +37,7 @@ Pelando, Promobit e Gatry já agregam ofertas de Amazon, Mercado Livre, Magalu, 
 
 | Motivo | Regra (valores em `config.yml`) |
 |---|---|
-| 🎯 **vigia** | O título casa com uma vigia e: com `preco_max`, preço ≤ `preco_max`; sem `preco_max`, preço precisa estar pelo menos `vigia_queda_minima_pct` (70%) abaixo da mediana das ofertas já vistas para essa vigia (mínimo 3 amostras). Um novo mínimo, por si só, não dispara alerta. |
+| 🎯 **vigia** | O título casa com uma vigia e: com `preco_max`, preço ≤ `preco_max`; sem `preco_max`, preço precisa estar pelo menos `vigia_queda_minima_pct` (50%) abaixo da mediana das ofertas já vistas para essa vigia (mínimo 3 amostras). Um novo mínimo, por si só, não dispara alerta. |
 | 📉 **historico** | A mesma oferta/produto já foi vista mais cara e caiu para ≤ 75% da mediana anterior, conforme `queda_historica` (típico da KaBuM!). |
 | 💸 **desconto** | Desconto declarado pela fonte ≥ 70%, conforme `desconto_minimo_pct`. |
 | 🔥 **quente** | Pelando ≥ 500° ou Promobit ≥ 30 curtidas (a comunidade validou). |
@@ -72,7 +72,7 @@ vigias:
     preco_max: 3000
   - termos: [ssd, 2tb, nvme]
     preco_max: 600
-  - termos: [air fryer]   # sem teto: exige queda mínima de 70% sobre a mediana
+  - termos: [air fryer]   # sem teto: exige queda mínima de 50% sobre a mediana
 ```
 
 Ou pelo Telegram, sem mexer em arquivo:
