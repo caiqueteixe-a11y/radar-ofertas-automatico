@@ -50,13 +50,26 @@ export function produtoUsado(oferta = {}) {
   return MARCADORES_NAO_NOVO.some((marcador) => termoRegex(marcador)?.test(texto));
 }
 
+/** Regex de exclusão que também reconhece plurais comuns em português. */
+function termoRegexExclusao(termo) {
+  const n = normalizar(termo);
+  if (!n) return null;
+  const palavras = n.split(/\s+/).map((palavra) => palavra + '(?:es|s)?');
+  return new RegExp('(^|\\s)' + palavras.join('\\s+') + '(?=\\s|$)');
+}
+
+/** Indica quando o título corresponde aos termos, mas contém algo excluído pela vigia. */
+export function excluidaPorVigia(vigia, tituloNorm) {
+  const termos = (vigia.termos || []).map(termoRegex).filter(Boolean);
+  if (!termos.length || !termos.every((r) => r.test(tituloNorm))) return false;
+  const excl = (vigia.excluir || []).map(termoRegexExclusao).filter(Boolean);
+  return excl.some((r) => r.test(tituloNorm));
+}
+
 /** Vigia = { termos: string[], excluir?: string[] }. Todos os termos presentes e nenhum excluído. */
 export function combina(vigia, tituloNorm) {
   const termos = (vigia.termos || []).map(termoRegex).filter(Boolean);
-  if (!termos.length) return false;
-  if (!termos.every((r) => r.test(tituloNorm))) return false;
-  const excl = (vigia.excluir || []).map(termoRegex).filter(Boolean);
-  return !excl.some((r) => r.test(tituloNorm));
+  return termos.length > 0 && termos.every((r) => r.test(tituloNorm)) && !excluidaPorVigia(vigia, tituloNorm);
 }
 
 export function chaveVigia(vigia) {
