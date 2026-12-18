@@ -54,7 +54,7 @@ export async function executarVarredura({ config, db, tg, notificar = true }) {
   for (const a of alertas) if (criarAlerta(db, a)) resumo.alertasNovos++;
 
   descartarPendentesAntigos(db, 48);
-  const pendentes = alertasPendentes(db, config.notificacoes.max_por_execucao ?? 15);
+  const pendentes = alertasPendentes(db, config.notificacoes.max_por_execucao ?? 15, vigias);
   if (notificar && pendentes.length) {
     try {
       const ids = await enviarAlertas(config, pendentes, tg);
