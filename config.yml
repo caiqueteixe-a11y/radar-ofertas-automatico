@@ -12,7 +12,7 @@ fontes:
 
 # Além da varredura geral, procura cada vigia diretamente nas fontes (busca ativa).
 busca_ativa: true
-busca_ativa_max: 15        # máximo de vigias pesquisadas por execução
+busca_ativa_max: 23        # máximo de vigias pesquisadas por execução
 
 regras:
   desconto_minimo_pct: 70  # desconto declarado pela fonte >= 70%
@@ -22,7 +22,7 @@ regras:
   amostras_minimas: 3      # vigia só compara com histórico a partir de 3 ofertas vistas
   janela_dias: 60          # histórico considerado nas comparações
   preco_minimo: 20         # ignora bugigangas abaixo disso nos alertas globais
-  alertas_globais: true    # false = só alertas de vigias (menos barulho)
+  alertas_globais: true    # false = só alertas de vigias
 
 retencao_dias: 90          # ofertas mais antigas que isso são apagadas do banco
 
