@@ -1,11 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mapear } from '../src/sources/mercadolivre.js';
+import { produtoUsado } from '../src/normalize.js';
 
 test('mapeia anúncio do Mercado Livre com preço atual, preço anterior e vendedor', () => {
   const oferta = mapear({
     id: 'MLB1234567890',
     title: 'Smart TV 55 polegadas 4K',
+    condition: 'new',
     price: 1799.9,
     original_price: 2499.9,
     permalink: 'https://produto.mercadolivre.com.br/MLB-1234567890',
@@ -18,6 +20,7 @@ test('mapeia anúncio do Mercado Livre com preço atual, preço anterior e vende
   assert.equal(oferta.fonte, 'mercadolivre');
   assert.equal(oferta.fonte_id, 'MLB1234567890');
   assert.equal(oferta.titulo, 'Smart TV 55 polegadas 4K');
+  assert.equal(oferta.condicao, 'new');
   assert.equal(oferta.preco, 1799.9);
   assert.equal(oferta.preco_antigo, 2499.9);
   assert.equal(oferta.desconto_pct, 28);
@@ -41,4 +44,15 @@ test('marca anúncio sem estoque como indisponível', () => {
     available_quantity: 0,
   });
   assert.equal(oferta.disponivel, false);
+});
+
+test('marca anúncio com condição usada para descarte', () => {
+  const oferta = mapear({
+    id: 'MLB3',
+    title: 'Smartphone topo de linha',
+    condition: 'used',
+    price: 900,
+    available_quantity: 1,
+  });
+  assert.equal(produtoUsado(oferta), true);
 });
