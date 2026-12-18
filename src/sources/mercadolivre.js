@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { baixar, unicas, log } from '../util.js';
-import { precoBR } from '../normalize.js';
+import { precoBR, produtoUsado } from '../normalize.js';
 
 export const nome = 'mercadolivre';
 
@@ -114,6 +114,7 @@ export function mapear(item) {
     fonte: nome,
     fonte_id: String(item.id),
     titulo: String(item.title).trim(),
+    condicao: item.condition || null,
     preco,
     preco_antigo: antigo,
     desconto_pct: desconto,
@@ -126,6 +127,8 @@ export function mapear(item) {
     disponivel: Number(item.available_quantity ?? 1) > 0,
   };
 }
+
+const anuncioElegivel = (o) => o?.titulo && o.preco && o.disponivel && !produtoUsado(o);
 
 async function pesquisar(termo, limite = 50) {
   const token = await obterAccessToken();
@@ -142,12 +145,12 @@ async function pesquisar(termo, limite = 50) {
 
   try {
     const dados = await consultar(token);
-    return (dados.results || []).map(mapear).filter((o) => o?.titulo && o.preco && o.disponivel);
+    return (dados.results || []).map(mapear).filter(anuncioElegivel);
   } catch (erro) {
     if (!/HTTP 401/.test(erro.message)) throw erro;
     const tokenAtualizado = await obterAccessToken({ forcar: true });
     const dados = await consultar(tokenAtualizado);
-    return (dados.results || []).map(mapear).filter((o) => o?.titulo && o.preco && o.disponivel);
+    return (dados.results || []).map(mapear).filter(anuncioElegivel);
   }
 }
 
