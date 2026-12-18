@@ -78,6 +78,19 @@ test('não salva anúncios usados nem permite que gerem alertas', () => {
   assert.equal(rodar(db, itens, [{ termos: ['iphone'] }]).length, 0);
 });
 
+test('exclusões das vigias também bloqueiam alertas globais de acessórios', () => {
+  const db = abrirBanco(':memory:');
+  const itens = salvarOfertas(db, [
+    oferta({ fonte_id: 'iphone-carregador', titulo: 'Carregador para iPhone', preco: 100, preco_antigo: 500, desconto_pct: 80, temperatura: 900 }),
+    oferta({ fonte_id: 'parafusadeira-carregador', titulo: 'Carregador para parafusadeira', preco: 80, preco_antigo: 400, desconto_pct: 80, temperatura: 900 }),
+  ]);
+  const vigias = [
+    { termos: ['iphone'], excluir: ['carregador'] },
+    { termos: ['parafusadeira'], excluir: ['carregador'] },
+  ];
+  assert.deepEqual(rodar(db, itens, vigias), []);
+});
+
 test('desconto declarado alto', () => {
   const db = abrirBanco(':memory:');
   const itens = salvarOfertas(db, [oferta({ fonte_id: 'd', titulo: 'Fone Bluetooth', preco: 100, preco_antigo: 400, desconto_pct: 75 })]);
