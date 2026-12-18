@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { agora } from './util.js';
-import { normalizar, combina, produtoUsado } from './normalize.js';
+import { normalizar, combina, produtoUsado, excluidaPorVigia } from './normalize.js';
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS ofertas (
@@ -145,14 +145,14 @@ export function criarAlerta(db, a) {
   return Number(r.changes) > 0;
 }
 
-export function alertasPendentes(db, max = 15) {
+export function alertasPendentes(db, max = 15, vigias = []) {
   return db
     .prepare(`SELECT a.id, a.oferta_id, a.motivo, a.detalhe, a.prioridade, a.preco AS preco_alerta, a.criado_em,
         o.fonte, o.titulo, o.preco, o.preco_antigo, o.desconto_pct, o.loja, o.url, o.imagem, o.temperatura
       FROM alertas a JOIN ofertas o ON o.id = a.oferta_id
       WHERE a.enviado_em IS NULL ORDER BY a.prioridade DESC, a.criado_em ASC`)
     .all()
-    .filter((o) => !produtoUsado(o))
+    .filter((o) => !produtoUsado(o) && !vigias.some((v) => excluidaPorVigia(v, normalizar(o.titulo))))
     .slice(0, max);
 }
 
