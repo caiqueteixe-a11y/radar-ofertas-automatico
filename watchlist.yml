@@ -2,19 +2,33 @@
 # (Também dá para criar vigias pelo Telegram com /vigiar; essas ficam no banco.)
 #
 #   termos:    todas as palavras/frases precisam aparecer no título
-#              (sem distinção de maiúsculas e acentos; "rtx 4070" casa "RTX-4070")
+#              (sem distinção de maiúsculas e acentos)
 #   excluir:   nenhuma dessas pode aparecer
 #   preco_max: avisa quando o preço for <= esse valor
 #              sem preco_max: avisa quando ficar bem abaixo da mediana histórica da vigia
 #              ou bater novo mínimo (precisa de algumas ofertas vistas antes)
 
 vigias:
-  - termos: [rtx 4070]
-    excluir: [notebook, pc gamer]
-    preco_max: 3000
-
-  - termos: [ssd, 2tb, nvme]
-    preco_max: 600
-
-  - termos: [air fryer]
-    excluir: [forno]
+  - termos: [iphone]
+  - termos: [samsung galaxy s]
+  - termos: [xiaomi redmi]
+  - termos: [smart tv 4k]
+  - termos: [tv oled]
+  - termos: [notebook gamer]
+  - termos: [macbook]
+  - termos: [rtx]
+  - termos: [ryzen 7]
+  - termos: [monitor gamer]
+  - termos: [playstation 5]
+  - termos: [xbox series]
+  - termos: [geladeira frost free]
+  - termos: [lava e seca]
+  - termos: [ar-condicionado inverter]
+  - termos: [robo aspirador]
+  - termos: [lava-loucas]
+  - termos: [fone bluetooth jbl]
+  - termos: [caixa de som jbl]
+  - termos: [parafusadeira]
+  - termos: [ssd nvme]
+  - termos: [memoria ram ddr5]
+  - termos: [camera mirrorless]
