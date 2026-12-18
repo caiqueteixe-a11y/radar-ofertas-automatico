@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizar, precoBR, combina, chaveVigia, mediana, dataBR } from '../src/normalize.js';
+import { normalizar, precoBR, combina, chaveVigia, mediana, dataBR, produtoUsado } from '../src/normalize.js';
 import { interpretarVigia } from '../src/busca.js';
 
 test('precoBR entende formatos brasileiros', () => {
@@ -16,6 +16,24 @@ test('precoBR entende formatos brasileiros', () => {
 
 test('normalizar remove acento, caixa e pontuação', () => {
   assert.equal(normalizar('Placa de Vídeo RTX-4070 Ti (12GB)'), 'placa de video rtx 4070 ti 12gb');
+});
+
+test('produtoUsado reconhece estados usados e formatos de anúncio não novo', () => {
+  for (const titulo of [
+    'iPhone 14 usado',
+    'Notebook seminovo',
+    'Smart TV semi-nova',
+    'Geladeira recondicionada',
+    'PlayStation 5 refurbished',
+    'Celular de vitrine',
+    'Monitor open box',
+    'Produto reembalado',
+  ]) {
+    assert.equal(produtoUsado({ titulo }), true, titulo);
+  }
+  assert.equal(produtoUsado({ titulo: 'Fone Bluetooth para uso doméstico' }), false);
+  assert.equal(produtoUsado({ titulo: 'Smart TV 4K nova', condicao: 'new' }), false);
+  assert.equal(produtoUsado({ titulo: 'Smart TV 4K', condicao: 'used' }), true);
 });
 
 test('combina exige todos os termos e nenhum excluído', () => {
