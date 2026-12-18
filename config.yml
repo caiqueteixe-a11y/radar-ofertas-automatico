@@ -16,7 +16,7 @@ busca_ativa_max: 23        # máximo de vigias pesquisadas por execução
 
 regras:
   desconto_minimo_pct: 70  # desconto declarado pela fonte >= 70%
-  vigia_queda_minima_pct: 70 # vigias sem preco_max: queda mínima de 70% sobre a mediana
+  vigia_queda_minima_pct: 50 # vigias sem preco_max: queda mínima de 50% sobre a mediana
   temperatura_quente: 500  # "quente": Pelando com >= 500° (comunidade validou)
   curtidas_quente: 30     # "quente": Promobit com >= 30 curtidas
   queda_historica: 0.75    # "historico": preço <= 75% da mediana anterior da mesma oferta
