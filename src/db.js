@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { agora } from './util.js';
-import { normalizar, combina } from './normalize.js';
+import { normalizar, combina, produtoUsado } from './normalize.js';
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS ofertas (
@@ -68,6 +68,8 @@ export function abrirBanco(caminho) {
 
 /**
  * Insere ou atualiza ofertas. Registra mudança de preço em `precos`.
+ * Anúncios usados, seminovos, recondicionados e open-box são descartados aqui,
+ * antes de entrarem no histórico ou no detector de alertas.
  * @returns {Array} itens com {id, nova, precoMudou, precoAnterior, titulo_norm, ...oferta}
  */
 export function salvarOfertas(db, ofertas) {
@@ -84,7 +86,7 @@ export function salvarOfertas(db, ofertas) {
   db.exec('BEGIN');
   try {
     for (const o of ofertas) {
-      if (!o || !o.titulo || !o.url || o.fonte_id == null || o.ativa === false) continue;
+      if (!o || !o.titulo || !o.url || o.fonte_id == null || o.ativa === false || produtoUsado(o)) continue;
       const norm = normalizar(o.titulo);
       const fonteId = String(o.fonte_id);
       const atual = sel.get(o.fonte, fonteId);
@@ -117,11 +119,12 @@ export function salvarOfertas(db, ofertas) {
   return itens;
 }
 
-/** Ofertas com preço vistas dentro da janela (para comparação histórica). */
+/** Ofertas com preço vistas dentro da janela; exclui anúncios usados antigos já existentes no histórico. */
 export function ofertasJanela(db, dias) {
   return db
     .prepare('SELECT id, fonte, fonte_id, titulo, titulo_norm, preco, loja, url, visto_em, atualizado_em FROM ofertas WHERE preco IS NOT NULL AND atualizado_em >= ?')
-    .all(limite(dias));
+    .all(limite(dias))
+    .filter((o) => !produtoUsado(o));
 }
 
 /** Preços anteriores de uma oferta (exclui o registro mais recente). */
@@ -147,8 +150,10 @@ export function alertasPendentes(db, max = 15) {
     .prepare(`SELECT a.id, a.oferta_id, a.motivo, a.detalhe, a.prioridade, a.preco AS preco_alerta, a.criado_em,
         o.fonte, o.titulo, o.preco, o.preco_antigo, o.desconto_pct, o.loja, o.url, o.imagem, o.temperatura
       FROM alertas a JOIN ofertas o ON o.id = a.oferta_id
-      WHERE a.enviado_em IS NULL ORDER BY a.prioridade DESC, a.criado_em ASC LIMIT ?`)
-    .all(max);
+      WHERE a.enviado_em IS NULL ORDER BY a.prioridade DESC, a.criado_em ASC`)
+    .all()
+    .filter((o) => !produtoUsado(o))
+    .slice(0, max);
 }
 
 export function marcarEnviados(db, ids) {
@@ -167,8 +172,10 @@ export function alertasRecentes(db, dias = 7, max = 200) {
   return db
     .prepare(`SELECT a.id, a.motivo, a.detalhe, a.prioridade, a.criado_em, a.enviado_em,
         o.fonte, o.titulo, o.preco, o.preco_antigo, o.desconto_pct, o.loja, o.url, o.imagem
-      FROM alertas a JOIN ofertas o ON o.id = a.oferta_id WHERE a.criado_em >= ? ORDER BY a.criado_em DESC LIMIT ?`)
-    .all(limite(dias), max);
+      FROM alertas a JOIN ofertas o ON o.id = a.oferta_id WHERE a.criado_em >= ? ORDER BY a.criado_em DESC`)
+    .all(limite(dias))
+    .filter((o) => !produtoUsado(o))
+    .slice(0, max);
 }
 
 // ---- vigias dinâmicas (criadas pelo Telegram/CLI) ----
