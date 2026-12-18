@@ -37,9 +37,9 @@ Pelando, Promobit e Gatry já agregam ofertas de Amazon, Mercado Livre, Magalu, 
 
 | Motivo | Regra (valores em `config.yml`) |
 |---|---|
-| 🎯 **vigia** | O título casa com uma vigia e: com `preco_max`, preço ≤ `preco_max`; sem `preco_max`, preço ≤ 75% da mediana das ofertas já vistas para essa vigia (mínimo 3) **ou** novo mínimo histórico. |
-| 📉 **historico** | A mesma oferta/produto já foi vista mais cara e caiu para ≤ 75% da mediana anterior (típico da KaBuM!). |
-| 💸 **desconto** | Desconto declarado pela fonte ≥ 60%. |
+| 🎯 **vigia** | O título casa com uma vigia e: com `preco_max`, preço ≤ `preco_max`; sem `preco_max`, preço precisa estar pelo menos `vigia_queda_minima_pct` (70%) abaixo da mediana das ofertas já vistas para essa vigia (mínimo 3 amostras). Um novo mínimo, por si só, não dispara alerta. |
+| 📉 **historico** | A mesma oferta/produto já foi vista mais cara e caiu para ≤ 75% da mediana anterior, conforme `queda_historica` (típico da KaBuM!). |
+| 💸 **desconto** | Desconto declarado pela fonte ≥ 70%, conforme `desconto_minimo_pct`. |
 | 🔥 **quente** | Pelando ≥ 500° ou Promobit ≥ 30 curtidas (a comunidade validou). |
 
 Cada oferta gera no máximo um alerta por motivo. Alertas globais ignoram itens abaixo de R$ 20 e podem ser desligados (`alertas_globais: false`) para receber só as vigias.
@@ -72,7 +72,7 @@ vigias:
     preco_max: 3000
   - termos: [ssd, 2tb, nvme]
     preco_max: 600
-  - termos: [air fryer]   # sem teto: avisa quando ficar bem abaixo do histórico
+  - termos: [air fryer]   # sem teto: exige queda mínima de 70% sobre a mediana
 ```
 
 Ou pelo Telegram, sem mexer em arquivo:
@@ -126,7 +126,7 @@ src/db.js             SQLite: ofertas, precos, alertas, vigias
 src/notify/           telegram.js, ntfy.js
 src/comandos.js       bot do Telegram
 src/site.js           exporta docs/dados.json
-docs/index.html       página estática (GitHub Pages) com filtro por produto
+docs/index.html       página estática com filtro por produto
 config.yml            fontes, regras e notificações
 watchlist.yml         produtos vigiados
 data/*.jsonl          histórico versionado (ofertas, precos, alertas, vigias, estado)
@@ -147,7 +147,7 @@ Para adicionar uma fonte: crie `src/sources/nome.js` exportando `nome`, `varrer`
 | [Sieve](https://github.com/koobzaar/Sieve) | 3 | Pelando + canais do Telegram, filtro BM25 e Gemini | Foco em filtro por linguagem natural; precisa de servidor |
 | [PelandoBot](https://github.com/GustavoJST/PelandoBot) | 1 | Pelando → Telegram por tags | Usa endpoint GraphQL do Pelando que já saiu do ar |
 
-A ideia aqui foi combinar o que esses fazem de bom (agregadores brasileiros, Telegram, histórico) num projeto pequeno, sem servidor e com detecção de anomalia de preço.
+A ideia aqui foi combinar o que esses fazem de bom (agregadores brasileiros, Telegram, histórico) num projeto pequeno, sem servidor, com detecção de anomalia de preço e filtro de anúncios usados.
 
 ## Limitações conhecidas
 
