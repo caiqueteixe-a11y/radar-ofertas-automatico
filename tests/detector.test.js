@@ -5,7 +5,7 @@ import { detectar } from '../src/detector.js';
 
 const regras = {
   desconto_minimo_pct: 70,
-  vigia_queda_minima_pct: 70,
+  vigia_queda_minima_pct: 50,
   temperatura_quente: 500,
   curtidas_quente: 30,
   queda_historica: 0.75,
@@ -39,7 +39,7 @@ test('vigia com teto de preço continua respeitando o teto definido', () => {
   assert.equal(al[0].preco, 2900);
 });
 
-test('vigia sem teto: alerta quando está pelo menos 70% abaixo da mediana', () => {
+test('vigia sem teto: alerta quando está pelo menos 50% abaixo da mediana', () => {
   const db = abrirBanco(':memory:');
   salvarOfertas(db, [oferta({ fonte_id: 'h1', preco: 3000 }), oferta({ fonte_id: 'h2', preco: 3100 }), oferta({ fonte_id: 'h3', preco: 3200 })]);
   const itens = salvarOfertas(db, [oferta({ fonte_id: 'nova', preco: 900 })]);
@@ -49,21 +49,21 @@ test('vigia sem teto: alerta quando está pelo menos 70% abaixo da mediana', () 
   assert.match(al[0].detalhe, /^71% abaixo da mediana/);
 });
 
-test('vigia sem teto: não alerta com queda de 69%, mesmo sendo novo mínimo', () => {
+test('vigia sem teto: não alerta com queda de 49%, mesmo sendo novo mínimo', () => {
   const db = abrirBanco(':memory:');
   salvarOfertas(db, [oferta({ fonte_id: 'h1', preco: 1000 }), oferta({ fonte_id: 'h2', preco: 1000 }), oferta({ fonte_id: 'h3', preco: 1000 })]);
-  const itens = salvarOfertas(db, [oferta({ fonte_id: 'nova', preco: 310 })]);
+  const itens = salvarOfertas(db, [oferta({ fonte_id: 'nova', preco: 510 })]);
   const al = rodar(db, itens, [{ termos: ['rtx 4070'] }]);
   assert.equal(al.length, 0);
 });
 
-test('vigia sem teto: alerta exatamente no limite de 70%', () => {
+test('vigia sem teto: alerta exatamente no limite de 50%', () => {
   const db = abrirBanco(':memory:');
   salvarOfertas(db, [oferta({ fonte_id: 'h1', preco: 1000 }), oferta({ fonte_id: 'h2', preco: 1000 }), oferta({ fonte_id: 'h3', preco: 1000 })]);
-  const itens = salvarOfertas(db, [oferta({ fonte_id: 'nova', preco: 300 })]);
+  const itens = salvarOfertas(db, [oferta({ fonte_id: 'nova', preco: 500 })]);
   const al = rodar(db, itens, [{ termos: ['rtx 4070'] }]);
   assert.equal(al.length, 1);
-  assert.match(al[0].detalhe, /^70% abaixo da mediana/);
+  assert.match(al[0].detalhe, /^50% abaixo da mediana/);
 });
 
 test('não salva anúncios usados nem permite que gerem alertas', () => {
