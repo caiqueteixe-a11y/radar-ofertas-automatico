@@ -9,7 +9,7 @@
 
 vigias:
   - termos: [iphone]
-    excluir: ["carregador", "fonte", "cabo", "capinha", "capa", "pelicula", "suporte", "bateria", "tela", "display", "conector", "adaptador", "case", "dock", "hub", "acessorio"]
+    excluir: ["carregador", "fonte", "cabo", "capinha", "capa", "pelicula", "suporte", "bateria", "bateria externa", "power bank", "base carregadora", "base de carregamento", "carregamento sem fio", "tela", "display", "conector", "adaptador", "case", "dock", "hub", "acessorio"]
   - termos: [samsung galaxy s]
     excluir: ["carregador", "fonte", "cabo", "capinha", "capa", "pelicula", "suporte", "bateria", "tela", "display", "conector", "adaptador", "case", "dock", "hub", "acessorio"]
   - termos: [xiaomi redmi]
@@ -47,7 +47,7 @@ vigias:
   - termos: [caixa de som jbl]
     excluir: ["capa", "case", "bolsa", "alca", "carregador", "fonte", "cabo", "bateria", "placa", "alto falante", "woofer", "reparo", "reposicao", "acessorio", "suporte", "adaptador"]
   - termos: [parafusadeira]
-    excluir: ["carregador", "bateria", "maleta", "estojo", "bits", "bit", "ponteira", "broca", "mandril", "adaptador", "acessorio", "peca", "reposicao"]
+    excluir: ["carregador", "carregador de bateria", "kit carregador", "base carregadora", "base de carga", "fonte", "bateria", "bateria avulsa", "kit bateria", "maleta", "estojo", "bits", "bit", "ponteira", "broca", "mandril", "adaptador", "acessorio", "peca", "reposicao"]
   - termos: [ssd nvme]
     excluir: ["case", "gabinete externo", "adaptador", "cabo", "dissipador", "heatsink", "cooler", "suporte", "enclosure", "gaveta", "placa adaptadora", "acessorio", "peca", "reposicao"]
   - termos: [memoria ram ddr5]
