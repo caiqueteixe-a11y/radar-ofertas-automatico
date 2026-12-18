@@ -3,32 +3,54 @@
 #
 #   termos:    todas as palavras/frases precisam aparecer no título
 #              (sem distinção de maiúsculas e acentos)
-#   excluir:   nenhuma dessas pode aparecer
+#   excluir:   nenhuma dessas palavras/frases pode aparecer no título
 #   preco_max: avisa quando o preço for <= esse valor
-#              sem preco_max: avisa quando ficar bem abaixo da mediana histórica da vigia
-#              ou bater novo mínimo (precisa de algumas ofertas vistas antes)
+#              sem preco_max: exige queda mínima de 70% sobre a mediana histórica
 
 vigias:
   - termos: [iphone]
+    excluir: ["carregador", "fonte", "cabo", "capinha", "capa", "pelicula", "suporte", "bateria", "tela", "display", "conector", "adaptador", "case", "dock", "hub", "acessorio"]
   - termos: [samsung galaxy s]
+    excluir: ["carregador", "fonte", "cabo", "capinha", "capa", "pelicula", "suporte", "bateria", "tela", "display", "conector", "adaptador", "case", "dock", "hub", "acessorio"]
   - termos: [xiaomi redmi]
+    excluir: ["carregador", "fonte", "cabo", "capinha", "capa", "pelicula", "suporte", "bateria", "tela", "display", "conector", "adaptador", "case", "dock", "hub", "acessorio"]
   - termos: [smart tv 4k]
+    excluir: ["suporte", "controle remoto", "controle", "cabo", "antena", "conversor", "receptor", "placa", "fonte", "tela", "display", "painel", "base", "pedestal", "moldura", "acessorio", "peca", "reposicao"]
   - termos: [tv oled]
+    excluir: ["suporte", "controle remoto", "controle", "cabo", "antena", "conversor", "receptor", "placa", "fonte", "tela", "display", "painel", "base", "pedestal", "moldura", "acessorio", "peca", "reposicao"]
   - termos: [notebook gamer]
+    excluir: ["carregador", "fonte", "bateria", "cabo", "teclado", "mouse", "suporte", "base refrigerada", "cooler", "case", "mochila", "bolsa", "tela", "display", "dobradica", "adaptador", "hub", "dock", "acessorio", "peca", "reposicao"]
   - termos: [macbook]
+    excluir: ["carregador", "fonte", "bateria", "cabo", "teclado", "mouse", "suporte", "case", "capa", "bolsa", "mochila", "tela", "display", "adaptador", "hub", "dock", "acessorio", "peca", "reposicao"]
   - termos: [rtx]
+    excluir: ["notebook", "laptop", "monitor", "suporte", "waterblock", "water block", "bloco de agua", "riser", "cabo riser", "adaptador", "cooler", "dissipador", "ventoinha", "fan", "backplate", "acessorio", "peca", "reposicao"]
   - termos: [ryzen 7]
+    excluir: ["notebook", "laptop", "mini pc", "pc gamer", "computador", "placa mae", "cooler", "water cooler", "watercooler", "gabinete", "fonte", "pasta termica", "acessorio", "peca", "reposicao"]
   - termos: [monitor gamer]
+    excluir: ["suporte", "braco articulado", "cabo", "adaptador", "fonte", "painel", "tela", "display", "webcam", "light bar", "barra led", "hub", "dock", "acessorio", "peca", "reposicao"]
   - termos: [playstation 5]
+    excluir: ["controle", "dualsense", "carregador", "base carregadora", "dock", "base", "suporte", "headset", "fone", "capa", "case", "skin", "pelicula", "cabo", "adaptador", "jogo", "game", "midia", "gift card", "assinatura", "acessorio", "peca", "reposicao"]
   - termos: [xbox series]
+    excluir: ["controle", "joystick", "carregador", "bateria", "dock", "base", "suporte", "headset", "fone", "capa", "case", "skin", "cabo", "adaptador", "jogo", "game", "midia", "gift card", "assinatura", "acessorio", "peca", "reposicao"]
   - termos: [geladeira frost free]
+    excluir: ["filtro", "prateleira", "gaveta", "porta", "puxador", "borracha", "vedacao", "placa", "motor", "compressor", "ventilador", "bandeja", "termostato", "sensor", "suporte", "acessorio", "peca", "reposicao"]
   - termos: [lava e seca]
+    excluir: ["mangueira", "filtro", "gaveta", "dispenser", "borracha", "vedacao", "correia", "bomba", "placa", "motor", "rolamento", "amortecedor", "suporte", "acessorio", "peca", "reposicao", "kit instalacao"]
   - termos: [ar-condicionado inverter]
+    excluir: ["controle remoto", "controle", "suporte", "capa", "filtro", "placa", "sensor", "capacitor", "compressor", "motor", "ventilador", "turbina", "tubulacao", "mangueira", "kit instalacao", "acessorio", "peca", "reposicao"]
   - termos: [robo aspirador]
+    excluir: ["filtro", "escova", "rolo", "mop", "pano", "bateria", "carregador", "base carregadora", "reservatorio", "saco", "tampa", "roda", "motor", "placa", "sensor", "controle", "acessorio", "peca", "reposicao"]
   - termos: [lava-loucas]
+    excluir: ["mangueira", "filtro", "cesto", "cesta", "bandeja", "suporte", "braco aspersor", "aspersor", "bomba", "placa", "motor", "valvula", "dispenser", "detergente", "sabao", "pastilha", "acessorio", "peca", "reposicao"]
   - termos: [fone bluetooth jbl]
+    excluir: ["case", "estojo", "estojo carregador", "ponteira", "almofada", "espuma", "cabo", "carregador", "bateria", "placa", "reparo", "reposicao", "acessorio", "suporte", "adaptador"]
   - termos: [caixa de som jbl]
+    excluir: ["capa", "case", "bolsa", "alca", "carregador", "fonte", "cabo", "bateria", "placa", "alto falante", "woofer", "reparo", "reposicao", "acessorio", "suporte", "adaptador"]
   - termos: [parafusadeira]
+    excluir: ["carregador", "bateria", "maleta", "estojo", "bits", "bit", "ponteira", "broca", "mandril", "adaptador", "acessorio", "peca", "reposicao"]
   - termos: [ssd nvme]
+    excluir: ["case", "gabinete externo", "adaptador", "cabo", "dissipador", "heatsink", "cooler", "suporte", "enclosure", "gaveta", "placa adaptadora", "acessorio", "peca", "reposicao"]
   - termos: [memoria ram ddr5]
+    excluir: ["dissipador", "heatsink", "cooler", "suporte", "adaptador", "placa mae", "acessorio", "peca", "reposicao"]
   - termos: [camera mirrorless]
+    excluir: ["lente", "objetiva", "bateria", "carregador", "grip", "empunhadura", "bolsa", "mochila", "alca", "strap", "cage", "gaiola", "suporte", "tripe", "filtro", "tampa", "adaptador", "flash", "iluminador", "microfone", "cabo", "case", "estojo", "acessorio", "peca", "reposicao"]
