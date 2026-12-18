@@ -23,7 +23,7 @@ const PADRAO = {
   busca_ativa: true,
   regras: {
     desconto_minimo_pct: 60,
-    vigia_queda_minima_pct: 70,
+    vigia_queda_minima_pct: 50,
     temperatura_quente: 500,
     curtidas_quente: 30,
     queda_historica: 0.75,
