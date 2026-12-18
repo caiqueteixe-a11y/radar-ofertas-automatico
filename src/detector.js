@@ -4,7 +4,7 @@
 //  historico : a MESMA oferta/produto já foi vista mais cara (ex.: produto da KaBuM caiu).
 //  desconto  : desconto declarado >= desconto_minimo_pct.
 //  quente    : comunidade validou (temperatura Pelando / curtidas Promobit).
-import { combina, chaveVigia, mediana, formataPreco as fmt } from './normalize.js';
+import { combina, excluidaPorVigia, chaveVigia, mediana, formataPreco as fmt } from './normalize.js';
 
 const pct = (x) => Math.round(x * 100);
 
@@ -44,7 +44,10 @@ export function detectar({ itens, vigias, regras, janela, precosAnterioresDe }) 
       }
     }
 
-    if (regras.alertas_globais === false || it.preco < regras.preco_minimo) continue;
+    // Se o título parece pertencer a uma vigia, mas bate em uma exclusão,
+    // não deixa que alertas globais (desconto, histórico ou popularidade) tragam o acessório.
+    const contradizVigia = vigias.some((v) => excluidaPorVigia(v, it.titulo_norm));
+    if (regras.alertas_globais === false || it.preco < regras.preco_minimo || contradizVigia) continue;
 
     if (it.precoMudou) {
       const anteriores = precosAnterioresDe(it.id);
