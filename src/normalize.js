@@ -5,7 +5,7 @@ export function normalizar(texto = '') {
   return String(texto)
     .toLowerCase()
     .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
+    .replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-z0-9]+/g, ' ')
     .trim();
 }
@@ -26,6 +26,28 @@ export function termoRegex(termo) {
   const n = normalizar(termo);
   if (!n) return null;
   return new RegExp('(^|\\s)' + n.replace(/\s+/g, '\\s+') + '(?=\\s|$)');
+}
+
+const MARCADORES_NAO_NOVO = [
+  'usado', 'usada', 'usados', 'usadas',
+  'seminovo', 'seminova', 'seminovos', 'seminovas',
+  'semi novo', 'semi nova', 'semi novos', 'semi novas',
+  'recondicionado', 'recondicionada', 'recondicionados', 'recondicionadas',
+  'refurbished', 'remanufaturado', 'remanufaturada', 'remanufaturados', 'remanufaturadas',
+  'open box', 'caixa aberta', 'mostruario', 'de vitrine',
+  'produto de exposicao', 'reembalado', 'reembalada',
+];
+
+/**
+ * Identifica anúncios que não devem entrar no radar de produtos novos.
+ * Também reconhece a condição estruturada da API do Mercado Livre (condition: "used").
+ */
+export function produtoUsado(oferta = {}) {
+  const condicao = normalizar(oferta.condicao ?? oferta.condition ?? '');
+  if (['used', 'refurbished', 'reconditioned', 'remanufactured'].some((s) => condicao.includes(s))) return true;
+
+  const texto = normalizar([oferta.titulo, oferta.titulo_norm].filter(Boolean).join(' '));
+  return MARCADORES_NAO_NOVO.some((marcador) => termoRegex(marcador)?.test(texto));
 }
 
 /** Vigia = { termos: string[], excluir?: string[] }. Todos os termos presentes e nenhum excluído. */
