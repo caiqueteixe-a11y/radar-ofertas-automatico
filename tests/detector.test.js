@@ -47,6 +47,18 @@ test('vigia sem teto: abaixo da mediana histórica', () => {
   assert.match(al[0].detalhe, /abaixo da mediana/);
 });
 
+test('não salva anúncios usados nem permite que gerem alertas', () => {
+  const db = abrirBanco(':memory:');
+  const itens = salvarOfertas(db, [
+    oferta({ fonte_id: 'usado1', titulo: 'iPhone 14 usado', preco: 500, desconto_pct: 90 }),
+    oferta({ fonte_id: 'usado2', titulo: 'Notebook seminovo', preco: 700 }),
+    oferta({ fonte_id: 'usado3', titulo: 'Smart TV 4K', condicao: 'used', preco: 800 }),
+  ]);
+  assert.equal(itens.length, 0);
+  assert.equal(ofertasJanela(db, 60).length, 0);
+  assert.equal(rodar(db, itens, [{ termos: ['iphone'] }]).length, 0);
+});
+
 test('desconto declarado alto', () => {
   const db = abrirBanco(':memory:');
   const itens = salvarOfertas(db, [oferta({ fonte_id: 'd', titulo: 'Fone Bluetooth', preco: 100, preco_antigo: 400, desconto_pct: 75 })]);
