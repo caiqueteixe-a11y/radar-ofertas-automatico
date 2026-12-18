@@ -1,6 +1,6 @@
 // Regras que decidem o que é "anormalmente barato".
-//  vigia     : item casa com uma vigia e está abaixo do teto (preco_max); sem teto,
-//              bem abaixo da mediana histórica das ofertas daquela vigia, ou novo mínimo.
+//  vigia     : com preco_max, respeita o teto definido; sem teto, exige a queda mínima
+//              configurada em vigia_queda_minima_pct em relação à mediana histórica.
 //  historico : a MESMA oferta/produto já foi vista mais cara (ex.: produto da KaBuM caiu).
 //  desconto  : desconto declarado >= desconto_minimo_pct.
 //  quente    : comunidade validou (temperatura Pelando / curtidas Promobit).
@@ -18,6 +18,8 @@ const pct = (x) => Math.round(x * 100);
  */
 export function detectar({ itens, vigias, regras, janela, precosAnterioresDe }) {
   const alertas = [];
+  const pctQuedaVigia = Math.min(100, Math.max(0, Number(regras.vigia_queda_minima_pct ?? regras.desconto_minimo_pct ?? 70)));
+  const fatorVigia = 1 - pctQuedaVigia / 100;
   const preparadas = vigias.map((v) => ({ v, chave: chaveVigia(v), hist: janela.filter((o) => combina(v, o.titulo_norm)) }));
 
   for (const it of itens) {
@@ -30,13 +32,13 @@ export function detectar({ itens, vigias, regras, janela, precosAnterioresDe }) 
         const outros = hist.filter((o) => o.id !== it.id).map((o) => o.preco);
         let detalhe = null;
         if (v.preco_max != null) {
-          // o usuário disse o que é barato: só o teto conta
+          // O teto definido pelo usuário prevalece sobre a comparação percentual.
           if (it.preco <= v.preco_max) detalhe = `abaixo do teto de ${fmt(v.preco_max)}`;
         } else if (outros.length >= regras.amostras_minimas) {
           const med = mediana(outros);
-          const min = Math.min(...outros);
-          if (it.preco <= med * regras.queda_historica) detalhe = `${pct(1 - it.preco / med)}% abaixo da mediana (${fmt(med)}) de ${outros.length} ofertas`;
-          else if (it.preco < min) detalhe = `novo mínimo (anterior ${fmt(min)})`;
+          if (med != null && it.preco <= med * fatorVigia) {
+            detalhe = `${pct(1 - it.preco / med)}% abaixo da mediana (${fmt(med)}) de ${outros.length} ofertas`;
+          }
         }
         if (detalhe) alertas.push({ oferta_id: it.id, motivo: `vigia:${chave}`, detalhe, prioridade: 3, preco: it.preco });
       }
