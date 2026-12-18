@@ -43,6 +43,8 @@ test('combina exige todos os termos e nenhum excluído', () => {
   assert.ok(!combina(v, normalizar('RTX 40700')));
   assert.ok(!combina({ termos: ['ssd', '2tb'] }, normalizar('SSD 1TB NVMe')));
   assert.ok(combina({ termos: ['ssd', '2tb'] }, normalizar('SSD Kingston 2TB NVMe')));
+  assert.ok(!combina({ termos: ['iphone'], excluir: ['carregador'] }, normalizar('Carregadores para iPhone')));
+  assert.ok(!combina({ termos: ['iphone'], excluir: ['controle remoto'] }, normalizar('Controles remotos para iPhone')));
 });
 
 test('chaveVigia é estável', () => {
