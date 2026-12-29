@@ -5,7 +5,7 @@
 #              (sem distinção de maiúsculas e acentos)
 #   excluir:   nenhuma dessas palavras/frases pode aparecer no título
 #   preco_max: avisa quando o preço for <= esse valor
-#              sem preco_max: exige queda mínima de 70% sobre a mediana histórica
+#              sem preco_max: exige queda mínima de 50% sobre a mediana histórica
 
 vigias:
   - termos: [iphone]
@@ -13,6 +13,8 @@ vigias:
   - termos: [samsung galaxy s]
     excluir: ["carregador", "fonte", "cabo", "capinha", "capa", "pelicula", "suporte", "bateria", "tela", "display", "conector", "adaptador", "case", "dock", "hub", "acessorio"]
   - termos: [xiaomi redmi]
+    excluir: ["carregador", "fonte", "cabo", "capinha", "capa", "pelicula", "suporte", "bateria", "tela", "display", "conector", "adaptador", "case", "dock", "hub", "acessorio"]
+  - termos: [xiaomi redmi note 14s 4g]
     excluir: ["carregador", "fonte", "cabo", "capinha", "capa", "pelicula", "suporte", "bateria", "tela", "display", "conector", "adaptador", "case", "dock", "hub", "acessorio"]
   - termos: [smart tv 4k]
     excluir: ["suporte", "controle remoto", "controle", "cabo", "antena", "conversor", "receptor", "placa", "fonte", "tela", "display", "painel", "base", "pedestal", "moldura", "acessorio", "peca", "reposicao"]
